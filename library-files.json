@@ -1,0 +1,4 @@
+---
+layout: null
+---
+{"paths": [{% for file in site.static_files %}{{ file.path | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}]}

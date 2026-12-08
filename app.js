@@ -12,7 +12,7 @@
   const byId = id => document.getElementById(id);
   const allowedLink = url => typeof url === 'string' && (/^https?:\/\/[^\s]+/i.test(url) || /^(?!\/|\.|#)[\w\-\u0400-\u04ff/%.]+\.(html?|pdf)(\?[^\s]*)?$/i.test(url)) && !/example\.(org|com|net)/i.test(url);
   const IN_DRAFT = new URLSearchParams(location.search).get('draft') === '1';
-  const CACHE_KEY = 'repetitor-autocards-v3';
+  const CACHE_KEY = 'repetitor-autocards-v4';
   let cachedCards = {};
   if (!IN_DRAFT) {
     try { cachedCards = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch {}
@@ -108,7 +108,7 @@
   async function fromFile(file) {
     // GitHub raw is matched to its *current* blob SHA. This avoids a common
     // GitHub Pages deployment race: new SHA plus the older Pages HTML.
-    const url='materials/'+encodeURIComponent(file.name);
+    const url=file.path.split('/').map(encodeURIComponent).join('/');
     const sha=encodeURIComponent(file.sha || Date.now());
     const raw=file.download_url && /^https:\/\/raw\.githubusercontent\.com\//.test(file.download_url)
       ?file.download_url+(file.download_url.includes('?')?'&':'?')+'v='+sha : '';
@@ -116,7 +116,7 @@
     for(const address of [raw,url+'?library_version='+sha]) {
       if(!address) continue;
       try {
-        const response=await fetch(address,{cache:'no-store'});
+        const response=await fetch(address,{cache:'no-store',signal:AbortSignal.timeout(10000)});
         if(response.ok) {html=await response.text();break;}
       } catch(err) { console.warn('Материал ещё не прочитан:',file.name,err); }
     }
@@ -125,39 +125,75 @@
     const title=metadata(doc,'library-title') || doc.querySelector('.hero h1,header h1,main h1,h1')?.textContent?.trim()
       || doc.querySelector('title')?.textContent?.split(/[—|]/)[0]?.trim()
       || file.name.replace(/\.html?$/i,'').replaceAll('_',' ');
-    const kind=metadata(doc,'library-kind') || doc.querySelector('.topline')?.textContent?.trim() || '';
+    const kind=metadata(doc,'library-kind') || doc.querySelector('.topline,.eyebrow')?.textContent?.trim() || title;
     const subject=metadata(doc,'library-subject') || subjectFrom(kind+' '+title);
-    const section=metadata(doc,'library-section') || sectionFrom(kind,subject);
+    const requestedSection=metadata(doc,'library-section');
+    const section=SECTIONS.some(s=>s.id===requestedSection)?requestedSection:sectionFrom(kind+' '+title,subject);
     const grades=metadata(doc,'library-grades').split(/[,;\s]+/).map(Number).filter(x=>x>=1 && x<=4);
     const image=normalizeImage(metadata(doc,'library-image') || doc.querySelector('.hero img,header img,img')?.getAttribute('src'),url);
     return {id:'auto-'+file.name.replace(/[^a-zа-яё0-9]+/gi,'-').toLowerCase(),title,
       grades:grades.length?grades:materialGrades(kind+' '+title),subject,section,
-      type:metadata(doc,'library-type') || typeFrom(kind),
+      type:metadata(doc,'library-type') || typeFrom(kind+' '+title),
       description:metadata(doc,'library-description') || metadata(doc,'description') || 'Интерактивное упражнение для онлайн-занятия.',
       image,url,time:metadata(doc,'library-time')||'5–10 минут',
       published:metadata(doc,'library-date')||new Date().toISOString().slice(0,10),featured:false};
   }
-  async function discover() {
-    // API lists all games. It is used for discovery, not for storing old card data.
-    const api='https://api.github.com/repos/MeriVcode/repetitor-biblioteka/contents/materials?ref=main';
+  // Prefer a file list generated at publication time by GitHub Pages (Jekyll).
+  // The GitHub API is only a fallback; readers do not need an account or token.
+  const reserved = new Set(['index.html','editor.html','404.html','admin.html']);
+  function candidate(path) {
+    if(typeof path!=='string') return false;
+    return /^(?:materials\/)?[^/]+\.html?$/i.test(path) && !reserved.has(path.split('/').pop().toLowerCase());
+  }
+  const fileKey = path => path.split('/').pop().toLowerCase();
+  function pickFiles(files) {
+    const chosen=new Map();
+    // Prefer materials/ when a file with the same name exists in both places.
+    for(const f of files.filter(f=>candidate(f.path))) {
+      const key=fileKey(f.path);
+      if(!chosen.has(key) || f.path.startsWith('materials/')) chosen.set(key,f);
+    }
+    return [...chosen.values()];
+  }
+  function status(message) {
+    let el=byId('library-update-status');
+    if(!el){el=node('p','');el.id='library-update-status';el.setAttribute('role','status');el.style.cssText='font-size:0.85rem;margin:0 0 12px;color:inherit;';els.cards.before(el);}
+    el.textContent=message;el.hidden=!message;
+  }
+  async function getFiles() {
     try {
-      const response=await fetch(api,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
-      if (!response.ok) throw new Error('GitHub API: '+response.status);
-      const files=(await response.json()).filter(f=>f.type==='file' && /\.html?$/i.test(f.name));
-      const staticPaths=new Set((window.LIBRARY_ITEMS||[]).map(i=>normalizedPath(i.url)));
-      const cards=[];const freshCache={};
+      const r=await fetch('library-files.json',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+      if(!r.ok) throw new Error('Список: '+r.status);
+      const data=await r.json();
+      if(!Array.isArray(data.paths)||!data.paths.every(p=>typeof p==='string')) throw new Error('Неверный формат списка');
+      return pickFiles(data.paths.map(path=>({path:path.replace(/^\//,''),name:path.split('/').pop()})));
+    } catch(err) { console.warn('Список публикации недоступен:',err); }
+    const api='https://api.github.com/repos/MeriVcode/repetitor-biblioteka/git/trees/main?recursive=1';
+    const r=await fetch(api,{headers:{Accept:'application/vnd.github+json'},cache:'no-store',signal:AbortSignal.timeout(8000)});
+    if(!r.ok) throw new Error('GitHub API: '+r.status);
+    const data=await r.json();
+    if(!Array.isArray(data.tree)||data.truncated) throw new Error('Неполный список GitHub');
+    return pickFiles(data.tree.filter(f=>f.type==='blob').map(f=>({...f,name:f.path.split('/').pop()})));
+  }
+  async function discover() {
+    try {
+      const files=await getFiles();
+      const fixed=window.LIBRARY_ITEMS||[];
+      const staticPaths=new Set(fixed.map(i=>normalizedPath(i.url)));
+      const staticNames=new Set(fixed.filter(i=>!/^https?:/i.test(i.url)).map(i=>fileKey(i.url)));
+      const cards=[];const freshCache={};let failed=0;
       for(let i=0;i<files.length;i+=4) {
         const batch=await Promise.all(files.slice(i,i+4).map(async f=>{
-          const existing=cachedCards[f.name];
-          if(staticPaths.has(normalizedPath('materials/'+encodeURIComponent(f.name)))) return null;
-          // Revalidate on each page load; don't keep old data forever based on SHA alone.
+          if(staticPaths.has(normalizedPath(f.path))||staticNames.has(fileKey(f.path))) return null;
+          const existing=cachedCards[f.path];
           try {
+            if(f.sha && existing?.sha===f.sha && existing.item){freshCache[f.path]=existing;return existing.item;}
             const item=await fromFile(f);
-            freshCache[f.name]={sha:f.sha,item};
+            freshCache[f.path]={sha:f.sha,item};
             return item;
           }catch(err){
-            console.warn('Не удалось обновить карточку '+f.name,err);
-            if(existing && existing.item){freshCache[f.name]=existing;return existing.item;}
+            failed++;console.warn('Не удалось обновить карточку '+f.path,err);
+            if(existing?.item){freshCache[f.path]=existing;return existing.item;}
             return null;
           }
         }));
@@ -166,14 +202,16 @@
       cachedCards=freshCache;
       try{localStorage.setItem(CACHE_KEY,JSON.stringify(cachedCards));}catch{}
       const used=new Set();items=[];
-      for(const item of [...(window.LIBRARY_ITEMS||[]),...cards]){
+      for(const item of [...fixed,...cards]){
         if(item?.title && allowedLink(item.url) && !used.has(normalizedPath(item.url))) {
           used.add(normalizedPath(item.url));items.push(item);
         }
       }
       refreshFiltersAndRender();
+      status(failed?'Не все новые материалы удалось загрузить. Повторите попытку позже.':'');
     }catch(err){
       console.warn('Автоматическое обновление материалов пока недоступно:',err);
+      status('Обновление новых материалов пока недоступно. Сохранённый каталог остаётся доступным.');
     }
   }
   function reset(){Object.assign(filters,{section:'all',grade:'all',subject:'all',type:'all',search:''});els.section.value='all';els.grade.value='all';els.subject.value='all';els.type.value='all';els.search.value='';render();}
