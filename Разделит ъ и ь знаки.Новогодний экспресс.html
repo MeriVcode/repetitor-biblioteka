@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Погрузка вагонов — Ъ и Ь</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #1e293b;
+    }
+    .container {
+      background: #ffffff;
+      width: 92%;
+      max-width: 720px;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(180, 83, 9, 0.15);
+      text-align: center;
+    }
+    h1 { color: #b45309; margin-top: 0; font-size: 26px; }
+    .current-card {
+      background: #fffbeb;
+      border: 3px solid #f59e0b;
+      border-radius: 16px;
+      padding: 20px;
+      font-size: 40px;
+      font-weight: bold;
+      margin: 16px auto;
+      max-width: 340px;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin: 20px 0;
+    }
+    .btn-sign {
+      font-size: 32px;
+      font-weight: bold;
+      width: 110px;
+      height: 70px;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      color: white;
+      transition: transform 0.15s;
+    }
+    .btn-sign:active { transform: scale(0.94); }
+    .btn-hard { background: #dc2626; }
+    .btn-soft { background: #2563eb; }
+    .msg {
+      font-size: 19px;
+      font-weight: 600;
+      min-height: 30px;
+      margin-bottom: 16px;
+    }
+    .train {
+      display: flex;
+      gap: 16px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .wagon {
+      flex: 1;
+      min-width: 240px;
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 160px;
+      text-align: left;
+    }
+    .wagon-hard { background: #fef2f2; border: 3px solid #dc2626; }
+    .wagon-soft { background: #eff6ff; border: 3px solid #2563eb; }
+    .wagon h3 { margin: 0 0 12px 0; text-align: center; font-size: 22px; }
+    .tag {
+      display: inline-block;
+      background: white;
+      padding: 6px 12px;
+      margin: 4px;
+      border-radius: 8px;
+      font-size: 19px;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🚂 Новогодний экспресс: погрузка вагонов</h1>
+  <p style="font-size: 18px; color: #475569;">Отправь каждое слово в нужный вагон!</p>
+
+  <div id="play-zone">
+    <div class="current-card" id="word-display">об_езд</div>
+    <div class="controls">
+      <button class="btn-sign btn-hard" onclick="sortWord('Ъ')">Ъ</button>
+      <button class="btn-sign btn-soft" onclick="sortWord('Ь')">Ь</button>
+    </div>
+    <div class="msg" id="message"></div>
+  </div>
+
+  <div class="train">
+    <div class="wagon wagon-hard">
+      <h3 style="color:#dc2626;">🚃 Вагон с Ъ</h3>
+      <div id="list-hard"></div>
+    </div>
+    <div class="wagon wagon-soft">
+      <h3 style="color:#2563eb;">🚃 Вагон с Ь</h3>
+      <div id="list-soft"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const deck = [
+    { masked: "об_езд", full: "объезд", sign: "Ъ", rule: "После приставки об- перед е" },
+    { masked: "в_юга", full: "вьюга", sign: "Ь", rule: "В корне слова перед ю" },
+    { masked: "с_ёмка", full: "съёмка", sign: "Ъ", rule: "После приставки с- перед ё" },
+    { masked: "пер_я", full: "перья", sign: "Ь", rule: "В корне слова перед я" },
+    { masked: "под_ём", full: "подъём", sign: "Ъ", rule: "После приставки под- перед ё" },
+    { masked: "друз_я", full: "друзья", sign: "Ь", rule: "В корне слова перед я" },
+    { masked: "об_явление", full: "объявление", sign: "Ъ", rule: "После приставки об- перед я" },
+    { masked: "лис_и", full: "лисьи", sign: "Ь", rule: "В корне слова перед и" }
+  ];
+
+  let idx = 0;
+  let mistakes = 0;
+
+  function sortWord(chosenSign) {
+    const item = deck[idx];
+    const msgEl = document.getElementById("message");
+
+    if (chosenSign === item.sign) {
+      msgEl.style.color = "#16a34a";
+      msgEl.textContent = "✅ Отлично! " + item.rule;
+
+      const span = document.createElement("span");
+      span.className = "tag";
+      span.textContent = item.full;
+
+      if (item.sign === "Ъ") {
+        document.getElementById("list-hard").appendChild(span);
+      } else {
+        document.getElementById("list-soft").appendChild(span);
+      }
+
+      idx++;
+      if (idx < deck.length) {
+        document.getElementById("word-display").textContent = deck[idx].masked;
+      } else {
+        document.getElementById("play-zone").innerHTML = `
+          <h2 style="color:#16a34a;">🎉 Поезд готов к отправлению!</h2>
+          <p style="font-size:20px;">Ошибок при погрузке: <b>${mistakes}</b></p>
+          <button onclick="location.reload()" style="font-size:18px; padding:12px 24px; border-radius:12px; border:none; background:#f59e0b; color:white; font-weight:bold; cursor:pointer;">Сыграть ещё раз</button>
+        `;
+      }
+    } else {
+      mistakes++;
+      msgEl.style.color = "#dc2626";
+      msgEl.textContent = "❌ Не в тот вагон! Подумай, где стоит буква: после приставки или в корне?";
+    }
+  }
+</script>
+</body>
+</html>
