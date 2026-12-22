@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d2b58">
+<title>Снежки — русский язык, 3 класс</title>
+<style>
+  :root {
+    --ink: #0b2a4a;
+    --ink-soft: #315b7d;
+    --ice: #eaf8ff;
+    --ice-2: #bfe6fa;
+    --blue: #1e6fa8;
+    --blue-deep: #0d3b66;
+    --yellow: #ffd166;
+    --orange: #ff9f1c;
+    --red: #e63946;
+    --green: #2a9d8f;
+    --white: #ffffff;
+    --shadow: 0 20px 50px rgba(2, 20, 50, .32);
+  }
+
+  * { box-sizing: border-box; }
+  html { min-height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Trebuchet MS", Arial, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, #06152f 0%, #0d2b58 24%, #225b92 52%, #65a9d6 77%, #bfe6fa 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  [hidden] { display: none !important; }
+  button { font: inherit; }
+
+  /* ---------- Зимний фон ---------- */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 50% at 18% 8%, rgba(120, 200, 255, .24), transparent 70%),
+      radial-gradient(50% 40% at 86% 18%, rgba(255, 209, 102, .13), transparent 70%),
+      radial-gradient(80% 60% at 50% 105%, rgba(255, 255, 255, .38), transparent 70%);
+  }
+
+  #sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    opacity: .7;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite alternate;
+  }
+
+  @keyframes twinkle {
+    from { opacity: .2; transform: scale(.8); }
+    to { opacity: .95; transform: scale(1.25); }
+  }
+
+  .snowflake {
+    position: absolute;
+    top: 0;
+    color: #fff;
+    line-height: 1;
+    text-shadow: 0 0 8px rgba(255, 255, 255, .65);
+    animation: fall var(--dur, 12s) linear infinite;
+    will-change: transform;
+  }
+
+  @keyframes fall {
+    0% { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+    100% { transform: translate3d(var(--drift, 0px), 112vh, 0) rotate(360deg); }
+  }
+
+  .snowdrifts {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 230px;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .drift {
+    position: absolute;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    box-shadow: inset 0 18px 34px rgba(150, 200, 230, .32);
+  }
+
+  .drift-back {
+    left: -18%;
+    bottom: -34px;
+    width: 72%;
+    height: 175px;
+    background: #d5effb;
+    opacity: .92;
+  }
+
+  .drift-mid {
+    right: -14%;
+    bottom: -54px;
+    width: 78%;
+    height: 220px;
+    background: #e9f8ff;
+  }
+
+  .drift-front {
+    left: 8%;
+    bottom: -82px;
+    width: 94%;
+    height: 165px;
+    background: #ffffff;
+  }
+
+  /* ---------- Каркас игры ---------- */
+  .game {
+    position: relative;
+    z-index: 2;
+    width: min(1180px, calc(100% - 28px));
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 14px 0 38px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+    padding: 10px 18px;
+    color: #fff;
+    background: rgba(6, 26, 56, .58);
+    border: 1px solid rgba(255, 255, 255, .26);
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+    backdrop-filter: blur(10px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+
+  .brand-logo { font-size: 28px; line-height: 1; }
+
+  .progress-block {
+    flex: 1;
+    min-width: 160px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px;
+    font-size: 15px;
+    font-weight: 700;
+    opacity: .94;
+  }
+
+  .progress-track {
+    height: 14px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 999px;
+  }
+
+  .progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #7fe0ff, #ffffff 55%, #ffd166);
+    transition: width .4s ease;
+  }
+
+  .stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    font-size: 17px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 14px;
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 20px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 14px;
+    transition: transform .15s ease, background .15s ease;
+  }
+
+  .icon-btn:hover { transform: translateY(-2px); background: rgba(255, 255, 255, .24); }
+  .icon-btn:active { transform: translateY(1px); }
+
+  .screen { animation: fadeUp .45s ease both; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* ---------- Стартовый экран ---------- */
+  .start-card {
+    position: relative;
+    max-width: 980px;
+    margin: 3vh auto 0;
+    padding: clamp(24px, 4vw, 50px);
+    overflow: hidden;
+    text-align: center;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .98), rgba(236, 249, 255, .95));
+    border: 4px solid rgba(255, 255, 255, .85);
+    border-radius: 36px;
+    box-shadow: var(--shadow);
+  }
+
+  .start-card::before {
+    content: "❄";
+    position: absolute;
+    top: -42px;
+    right: -24px;
+    z-index: 0;
+    font-size: 180px;
+    line-height: 1;
+    color: rgba(120, 200, 255, .18);
+    transform: rotate(15deg);
+    pointer-events: none;
+  }
+
+  .start-card::after {
+    content: "❅";
+    position: absolute;
+    bottom: -54px;
+    left: -28px;
+    z-index: 0;
+    font-size: 160px;
+    line-height: 1;
+    color: rgba(120, 200, 255, .16);
+    transform: rotate(-20deg);
+    pointer-events: none;
+  }
+
+  .start-card > * { position: relative; z-index: 1; }
+
+  .start-kicker {
+    display: inline-block;
+    padding: 8px 16px;
+    margin-bottom: 8px;
+    font-size: clamp(15px, 1.5vw, 18px);
+    font-weight: 800;
+    color: #15557f;
+    background: #eaf8ff;
+    border: 2px solid #c5e9fb;
+    border-radius: 999px;
+  }
+
+  .start-title {
+    margin: 4px 0 8px;
+    font-size: clamp(64px, 10vw, 112px);
+    font-weight: 900;
+    line-height: .9;
+    letter-spacing: .02em;
+    color: #0b2a4a;
+    text-shadow: 0 4px 0 #bfe6fa, 0 10px 24px rgba(20, 80, 130, .18);
+  }
+
+  .start-subtitle {
+    margin: 0;
+    font-size: clamp(20px, 2.2vw, 28px);
+    font-weight: 800;
+    color: #315b7d;
+  }
+
+  .start-text {
+    max-width: 720px;
+    margin: 18px auto 14px;
+    font-size: clamp(18px, 1.8vw, 23px);
+    font-weight: 600;
+    line-height: 1.45;
+    color: #244766;
+  }
+
+  .start-facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 14px 0 8px;
+  }
+
+  .fact {
+    padding: 7px 12px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #15557f;
+    background: #f0faff;
+    border: 2px solid #c5e9fb;
+    border-radius: 999px;
+  }
+
+  .topic-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 18px 0 26px;
+  }
+
+  .topic-chip {
+    padding: 8px 14px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #134a70;
+    background: #eaf8ff;
+    border: 2px solid #bfe6fa;
+    border-radius: 999px;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 34px;
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 900;
+    color: #3b2600;
+    cursor: pointer;
+    background: linear-gradient(180deg, #ffe08a, #ffb703);
+    border: none;
+    border-radius: 999px;
+    box-shadow: 0 8px 0 #c98a00, 0 16px 28px rgba(120, 70, 0, .28);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.03);
+    box-shadow: 0 11px 0 #c98a00, 0 20px 34px rgba(120, 70, 0, .3);
+  }
+
+  .btn-primary:active {
+    transform: translateY(4px);
+    box-shadow: 0 4px 0 #c98a00, 0 8px 16px rgba(120, 70, 0, .25);
+  }
+
+  .btn-primary:focus-visible,
+  .snowball:focus-visible,
+  .btn-next:focus-visible,
+  .icon-btn:focus-visible {
+    outline: 4px solid #7fe0ff;
+    outline-offset: 4px;
+  }
+
+  .start-note {
+    margin: 16px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #5b7f9b;
+  }
+
+  /* ---------- Игровой экран ---------- */
+  .play-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .quiz-panel {
+    padding: 22px 26px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .98), rgba(235, 249, 255, .95));
+    border: 4px solid rgba(255, 255, 255, .85);
+    border-radius: 32px;
+    box-shadow: var(--shadow);
+  }
+
+  .question-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .topic-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0d4a73;
+    background: #dff4ff;
+    border: 2px solid #a9ddf8;
+    border-radius: 999px;
+  }
+
+  .question-hint {
+    font-size: 16px;
+    font-weight: 700;
+    color: #5b7f9b;
+  }
+
+  .question-text {
+    margin: 0 0 12px;
+    font-size: clamp(24px, 2.6vw, 32px);
+    font-weight: 900;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .word-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 86px;
+    margin: 0 0 18px;
+    padding: 12px 22px;
+    text-align: center;
+    font-size: clamp(34px, 4.6vw, 58px);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: .03em;
+    color: #0b2a4a;
+    background: linear-gradient(180deg, #f7fdff, #dff4ff);
+    border: 3px dashed #8fd0f2;
+    border-radius: 24px;
+    box-shadow: inset 0 -6px 0 rgba(143, 208, 242, .25);
+  }
+
+  .word-card.long {
+    font-size: clamp(26px, 3.2vw, 42px);
+    letter-spacing: .01em;
+  }
+
+  .word-card .blank {
+    display: inline-block;
+    min-width: .9em;
+    margin: 0 .06em;
+    line-height: 1;
+    color: #e07a00;
+    border-bottom: 5px solid #ffb703;
+    transform: translateY(-.04em);
+  }
+
+  .word-card .paren { color: #1e6fa8; }
+
+  .answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .answers.three .snowball:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .snowball {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 82px;
+    padding: 12px 18px 12px 14px;
+    font-size: clamp(20px, 2vw, 27px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: #0b2a4a;
+    text-align: center;
+    cursor: pointer;
+    background: radial-gradient(circle at 28% 22%, #ffffff 0%, #f2fbff 38%, #d5efff 72%, #b6def5 100%);
+    border: 4px solid #fff;
+    border-radius: 999px;
+    box-shadow:
+      0 8px 0 #86c2e4,
+      0 14px 22px rgba(3, 35, 70, .25),
+      inset -8px -10px 18px rgba(120, 180, 220, .22),
+      inset 6px 8px 12px rgba(255, 255, 255, .9);
+    transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+  }
+
+  .snowball::before {
+    content: "";
+    position: absolute;
+    inset: 6px 10px auto 14px;
+    height: 32%;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0));
+    border-radius: 50%;
+    opacity: .9;
+  }
+
+  .snowball::after {
+    content: "";
+    position: absolute;
+    right: 18%;
+    bottom: 14%;
+    width: 8px;
+    height: 8px;
+    pointer-events: none;
+    background: rgba(120, 180, 220, .35);
+    border-radius: 50%;
+    box-shadow: 18px -8px 0 -2px rgba(120, 180, 220, .28), -26px 2px 0 -3px rgba(120, 180, 220, .25);
+  }
+
+  .snowball:not(:disabled):hover {
+    transform: translateY(-5px) scale(1.02);
+    filter: brightness(1.02);
+    box-shadow:
+      0 13px 0 #86c2e4,
+      0 20px 28px rgba(3, 35, 70, .28),
+      inset -8px -10px 18px rgba(120, 180, 220, .2),
+      inset 6px 8px 12px rgba(255, 255, 255, .95);
+  }
+
+  .snowball:not(:disabled):active {
+    transform: translateY(3px) scale(.99);
+    box-shadow:
+      0 4px 0 #86c2e4,
+      0 8px 14px rgba(3, 35, 70, .22),
+      inset -8px -10px 18px rgba(120, 180, 220, .2);
+  }
+
+  .snowball:disabled { cursor: default; }
+
+  .snowball .key-badge {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    font-weight: 900;
+    color: #fff;
+    background: #1e6fa8;
+    border-radius: 50%;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .2);
+  }
+
+  .snowball .answer-text {
+    position: relative;
+    z-index: 1;
+  }
+
+  .snowball.is-correct {
+    background: radial-gradient(circle at 28% 22%, #ffffff, #e8fff1 38%, #b8f0d0 75%, #8fe0b3 100%);
+    box-shadow:
+      0 8px 0 #4fb47e,
+      0 14px 24px rgba(20, 100, 60, .25),
+      inset -8px -10px 18px rgba(60, 150, 100, .18);
+    animation: correctPulse .5s ease;
+  }
+
+  .snowball.is-wrong {
+    background: radial-gradient(circle at 28% 22%, #ffffff, #fff0f0 38%, #ffc9c9 75%, #ffa8a8 100%);
+    box-shadow:
+      0 8px 0 #d65a5a,
+      0 14px 24px rgba(120, 30, 30, .22),
+      inset -8px -10px 18px rgba(180, 80, 80, .18);
+    animation: wrongShake .4s ease;
+  }
+
+  .snowball.is-muted {
+    filter: grayscale(.25) opacity(.55);
+    box-shadow: 0 5px 0 #9bb8ca, 0 8px 14px rgba(3, 35, 70, .15);
+  }
+
+  @keyframes correctPulse {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes wrongShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .feedback {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: #f0fbf4;
+    border: 2px solid #b7e4c7;
+    border-radius: 22px;
+    animation: popIn .25s ease both;
+  }
+
+  .feedback.bad {
+    background: #fff5f5;
+    border-color: #f5c2c7;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(8px) scale(.98); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .feedback-icon {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    font-size: 34px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+  }
+
+  .feedback-title {
+    margin-bottom: 4px;
+    font-size: 20px;
+    font-weight: 900;
+    color: #14532d;
+  }
+
+  .feedback.bad .feedback-title { color: #9b1c1c; }
+
+  .feedback-rule {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #254b3a;
+  }
+
+  .feedback.bad .feedback-rule { color: #5b2b2b; }
+
+  .btn-next {
+    padding: 12px 20px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    cursor: pointer;
+    background: linear-gradient(180deg, #2f8fd0, #1666a8);
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 5px 0 #0c477a, 0 8px 16px rgba(0, 30, 70, .2);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+  }
+
+  .btn-next:hover { transform: translateY(-2px); filter: brightness(1.04); }
+  .btn-next:active { transform: translateY(3px); box-shadow: 0 2px 0 #0c477a; }
+
+  /* ---------- Снеговик-мишень ---------- */
+  .snowman-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 540px;
+    padding: 8px 0 0;
+  }
+
+  .target-ring {
+    position: absolute;
+    bottom: 50px;
+    width: 310px;
+    height: 310px;
+    pointer-events: none;
+    border: 3px dashed rgba(255, 255, 255, .35);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 18px rgba(255, 255, 255, .06),
+      0 0 60px rgba(160, 220, 255, .18),
+      inset 0 0 50px rgba(255, 255, 255, .08);
+    animation: ringPulse 3.5s ease-in-out infinite;
+  }
+
+  @keyframes ringPulse {
+    0%, 100% { transform: scale(.96); opacity: .55; }
+    50% { transform: scale(1.04); opacity: .95; }
+  }
+
+  .speech-wrap {
+    position: relative;
+    z-index: 8;
+    margin-bottom: 4px;
+  }
+
+  .speech-bubble {
+    position: relative;
+    max-width: 250px;
+    padding: 10px 16px;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.2;
+    color: #0b2a4a;
+    text-align: center;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 10px 24px rgba(0, 20, 50, .28);
+    transition: background .2s ease, color .2s ease;
+  }
+
+  .speech-bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    border-radius: 3px;
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .speech-bubble.good { color: #14532d; background: #d8fbe8; }
+  .speech-bubble.good::after { background: #d8fbe8; }
+  .speech-bubble.bad { color: #8f1d2c; background: #ffe4e6; }
+  .speech-bubble.bad::after { background: #ffe4e6; }
+
+  .speech-bubble.pop { animation: bubblePop .35s ease; }
+
+  @keyframes bubblePop {
+    0% { transform: scale(.8); }
+    60% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+
+  .snowman-holder {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 230px;
+    height: 380px;
+  }
+
+  .snowman {
+    position: relative;
+    width: 230px;
+    height: 380px;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 18px 18px rgba(0, 20, 50, .28));
+  }
+
+  .snowman .ball {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #ffffff 0%, #f4fcff 38%, #dff4ff 68%, #b9e0f6 100%);
+    box-shadow:
+      inset -12px -16px 24px rgba(100, 160, 200, .22),
+      inset 10px 12px 18px rgba(255, 255, 255, .9),
+      0 8px 14px rgba(0, 20, 50, .12);
+  }
+
+  .snowman .bottom { left: 20px; bottom: 0; z-index: 1; width: 190px; height: 190px; }
+  .snowman .middle { left: 40px; bottom: 122px; z-index: 2; width: 150px; height: 150px; }
+  .snowman .head { left: 55px; bottom: 242px; z-index: 3; width: 120px; height: 120px; }
+
+  .snowman .arm {
+    position: absolute;
+    top: 165px;
+    z-index: 1;
+    width: 92px;
+    height: 9px;
+    background: linear-gradient(180deg, #8a5a2b, #5b3517);
+    border-radius: 999px;
+  }
+
+  .snowman .arm.left { left: -24px; transform: rotate(-24deg); transform-origin: right center; }
+  .snowman .arm.right { right: -24px; transform: rotate(24deg); transform-origin: left center; }
+
+  .snowman .hat {
+    position: absolute;
+    left: 55px;
+    top: -18px;
+    z-index: 5;
+    width: 120px;
+    height: 74px;
+  }
+
+  .snowman .hat-top {
+    position: absolute;
+    left: 17px;
+    top: 0;
+    width: 86px;
+    height: 62px;
+    background: linear-gradient(180deg, #27476f, #16304f);
+    border-radius: 12px 12px 4px 4px;
+    box-shadow: inset 6px 0 0 rgba(255, 255, 255, .08);
+  }
+
+  .snowman .hat-band {
+    position: absolute;
+    left: 17px;
+    top: 48px;
+    width: 86px;
+    height: 14px;
+    background: #ffd166;
+  }
+
+  .snowman .hat-brim {
+    position: absolute;
+    left: -5px;
+    bottom: 0;
+    width: 130px;
+    height: 16px;
+    background: #122a45;
+    border-radius: 999px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, .2);
+  }
+
+  .snowman .eye {
+    position: absolute;
+    top: 34px;
+    z-index: 4;
+    width: 13px;
+    height: 13px;
+    background: #10233a;
+    border-radius: 50%;
+    box-shadow: inset 3px 3px 0 rgba(255, 255, 255, .35);
+  }
+
+  .snowman .eye.left { left: 30px; }
+  .snowman .eye.right { left: 77px; }
+
+  .snowman .carrot {
+    position: absolute;
+    top: 50px;
+    left: 56px;
+    z-index: 5;
+    width: 50px;
+    height: 18px;
+    background: linear-gradient(90deg, #ffb703, #f77f00);
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    transform: rotate(6deg);
+    filter: drop-shadow(0 2px 2px rgba(120, 60, 0, .25));
+  }
+
+  .snowman .smile {
+    position: absolute;
+    left: 37px;
+    top: 76px;
+    z-index: 4;
+    width: 46px;
+    height: 20px;
+    border-bottom: 5px solid #10233a;
+    border-radius: 0 0 50% 50%;
+  }
+
+  .snowman .coal {
+    position: absolute;
+    z-index: 4;
+    width: 13px;
+    height: 13px;
+    background: #10233a;
+    border-radius: 50%;
+    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .25);
+  }
+
+  .snowman .middle .coal:nth-child(1) { left: 68px; top: 26px; }
+  .snowman .middle .coal:nth-child(2) { left: 68px; top: 78px; }
+  .snowman .bottom .coal:nth-child(1) { left: 88px; top: 46px; }
+
+  .snowman .scarf {
+    position: absolute;
+    left: 42px;
+    top: 112px;
+    z-index: 6;
+    width: 146px;
+    height: 30px;
+    background: linear-gradient(180deg, #ff5a5f, #d62839);
+    border-radius: 999px;
+    box-shadow: inset 0 -5px 0 rgba(120, 0, 0, .18);
+    transform: rotate(-2deg);
+  }
+
+  .snowman .scarf::after {
+    content: "";
+    position: absolute;
+    left: 104px;
+    top: 18px;
+    width: 26px;
+    height: 72px;
+    background: linear-gradient(180deg, #ff5a5f, #c81e2f);
+    border-radius: 0 0 14px 14px;
+    box-shadow: inset -5px 0 0 rgba(120, 0, 0, .12);
+    transform: rotate(8deg);
+    transform-origin: top center;
+  }
+
+  .snowman.hit { animation: snowmanHit .6s ease; }
+
+  @keyframes snowmanHit {
+    0% { transform: rotate(0deg) translateY(0); }
+    18% { transform: rotate(-9deg) translateY(-10px); }
+    36% { transform: rotate(7deg) translateY(-4px); }
+    54% { transform: rotate(-5deg); }
+    72% { transform: rotate(3deg); }
+    100% { transform: rotate(0deg) translateY(0); }
+  }
+
+  .snowman.miss { animation: snowmanMiss .45s ease; }
+
+  @keyframes snowmanMiss {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px) rotate(-2deg); }
+    40% { transform: translateX(8px) rotate(2deg); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  /* ---------- Летящий снежок и частицы ---------- */
+  .flying-snowball {
+    position: fixed;
+    z-index: 999;
+    width: 72px;
+    height: 72px;
+    pointer-events: none;
+    background: radial-gradient(circle at 32% 28%, #ffffff 0%, #f2fbff 42%, #cfefff 78%, #a9d8f2 100%);
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 10px 20px rgba(0, 20, 50, .3), inset -8px -10px 16px rgba(100, 160, 200, .22);
+  }
+
+  .flying-snowball::after {
+    content: "❄";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    color: #8fd0f2;
+    opacity: .8;
+  }
+
+  .snow-particle {
+    position: fixed;
+    z-index: 998;
+    pointer-events: none;
+    line-height: 1;
+    will-change: transform, opacity;
+  }
+
+  /* ---------- Экран результатов ---------- */
+  .result-card {
+    max-width: 1000px;
+    margin: 2vh auto 0;
+    padding: clamp(22px, 3.4vw, 44px);
+    text-align: center;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .98), rgba(235, 249, 255, .96));
+    border: 4px solid rgba(255, 255, 255, .85);
+    border-radius: 36px;
+    box-shadow: var(--shadow);
+  }
+
+  .result-emoji {
+    margin-bottom: 6px;
+    font-size: clamp(56px, 7vw, 90px);
+    line-height: 1;
+  }
+
+  .result-title {
+    margin: 0 0 6px;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .result-subtitle {
+    max-width: 720px;
+    margin: 0 auto 8px;
+    font-size: clamp(18px, 2vw, 22px);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  .result-stars {
+    margin: 4px 0 12px;
+    font-size: clamp(36px, 5vw, 56px);
+    letter-spacing: .08em;
+    filter: drop-shadow(0 4px 6px rgba(180, 120, 0, .2));
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 14px 0 18px;
+  }
+
+  .result-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 10px;
+    background: #eefaff;
+    border: 2px solid #c5e9fb;
+    border-radius: 22px;
+  }
+
+  .result-stat span {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #4a718c;
+  }
+
+  .result-stat strong {
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .result-stat small {
+    font-size: 14px;
+    font-weight: 600;
+    color: #6b8aa3;
+  }
+
+  .result-topics {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 6px 0 18px;
+  }
+
+  .result-topic {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-size: 16px;
+    font-weight: 800;
+    border: 2px solid;
+    border-radius: 999px;
+  }
+
+  .result-topic.good { color: #14532d; background: #e9fbf1; border-color: #a9e5c2; }
+  .result-topic.warn { color: #7a4a00; background: #fff7e6; border-color: #ffd58a; }
+  .result-topic.bad { color: #8f1d2c; background: #fff0f0; border-color: #f3b5b5; }
+
+  .mistakes {
+    margin-top: 8px;
+    padding: 16px 18px;
+    text-align: left;
+    background: #f8fdff;
+    border: 2px solid #d3eefb;
+    border-radius: 24px;
+  }
+
+  .mistakes h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    font-size: 22px;
+    color: var(--ink);
+  }
+
+  .mistakes-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 10px;
+  }
+
+  .mistake-item {
+    padding: 10px 12px;
+    background: #fff;
+    border: 2px solid #e1f2fb;
+    border-radius: 16px;
+  }
+
+  .mistake-word {
+    margin-bottom: 4px;
+    font-size: 20px;
+    font-weight: 900;
+    color: #0b2a4a;
+  }
+
+  .mistake-word .blank {
+    padding: 0 2px;
+    color: #e07a00;
+    border-bottom: 3px solid #ffb703;
+  }
+
+  .mistake-word .paren { color: #1e6fa8; }
+
+  .mistake-answer {
+    margin-bottom: 4px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #14532d;
+  }
+
+  .mistake-rule {
+    font-size: 15px;
+    line-height: 1.35;
+    color: #4a6278;
+  }
+
+  .no-mistakes {
+    padding: 14px 16px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #14532d;
+    text-align: center;
+    background: #e9fbf1;
+    border: 2px solid #a9e5c2;
+    border-radius: 18px;
+  }
+
+  .result-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 18px;
+  }
+
+  /* ---------- Адаптивность ---------- */
+  @media (max-width: 980px) {
+    .play-grid { grid-template-columns: 1fr; }
+
+    .snowman-stage {
+      order: -1;
+      min-height: 300px;
+      height: 300px;
+      padding: 0;
+    }
+
+    .speech-wrap {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      z-index: 10;
+      margin: 0;
+      transform: translateX(-50%);
+    }
+
+    .snowman-holder {
+      position: absolute;
+      left: 50%;
+      bottom: -20px;
+      transform: translateX(-50%) scale(.62);
+      transform-origin: bottom center;
+    }
+
+    .target-ring {
+      bottom: 5px;
+      width: 210px;
+      height: 210px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .hud { flex-wrap: wrap; gap: 10px; padding: 9px 12px; }
+    .brand { font-size: 21px; }
+    .brand-logo { font-size: 24px; }
+    .progress-block { order: 3; flex-basis: 100%; }
+    .stats { margin-left: auto; }
+    .stat-pill { padding: 7px 10px; font-size: 16px; }
+    .icon-btn { width: 40px; height: 40px; }
+
+    .feedback {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .feedback .btn-next {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .game { width: calc(100% - 20px); padding-top: 8px; }
+
+    .snowman-stage { min-height: 270px; height: 270px; }
+    .snowman-holder {
+      bottom: -28px;
+      transform: translateX(-50%) scale(.56);
+    }
+    .target-ring { width: 180px; height: 180px; }
+    .speech-bubble { max-width: 220px; padding: 6px 12px; font-size: 15px; }
+
+    .start-card { margin-top: 1vh; padding: 24px 16px; border-radius: 28px; }
+    .start-title { font-size: 64px; }
+    .start-text { font-size: 18px; }
+    .topic-chip { font-size: 15px; padding: 7px 11px; }
+
+    .quiz-panel { padding: 18px 14px; border-radius: 26px; }
+    .question-text { font-size: 23px; }
+    .word-card { min-height: 74px; padding: 10px 12px; font-size: 40px; }
+    .word-card.long { font-size: 28px; }
+
+    .answers { grid-template-columns: 1fr; gap: 12px; }
+    .answers.three .snowball:last-child:nth-child(odd) { grid-column: auto; }
+    .snowball { min-height: 68px; font-size: 21px; }
+
+    .feedback { grid-template-columns: 1fr; text-align: left; }
+    .feedback-icon { width: 44px; height: 44px; font-size: 28px; }
+
+    .result-card { padding: 20px 14px; border-radius: 28px; }
+    .result-stats { grid-template-columns: 1fr; }
+    .mistakes { padding: 14px 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .star,
+    .snowflake,
+    .target-ring,
+    .snowman.hit,
+    .snowman.miss,
+    .speech-bubble.pop,
+    .feedback,
+    .screen {
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <div id="sky" aria-hidden="true"></div>
+  <div class="snowdrifts" aria-hidden="true">
+    <div class="drift drift-back"></div>
+    <div class="drift drift-mid"></div>
+    <div class="drift drift-front"></div>
+  </div>
+
+  <main class="game">
+    <header class="hud" aria-label="Ход игры">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">❄️</span>
+        <span>Снежки</span>
+      </div>
+
+      <div class="progress-block">
+        <div class="progress-label">
+          <span id="progressLabel">20 вопросов · 5 тем</span>
+          <span>3 класс</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <span class="stat-pill" title="Очки">⭐ <b id="scoreValue">0</b></span>
+        <span class="stat-pill" title="Верных ответов">🎯 <b id="correctValue">0</b>/<span id="totalValue">20</span></span>
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Включить или выключить звук" title="Звук">🔊</button>
+      </div>
+    </header>
+
+    <!-- Стартовый экран -->
+    <section class="screen" id="startScreen">
+      <div class="start-card">
+        <div class="start-kicker">❄️ Игра-тренажёр по русскому языку</div>
+        <h1 class="start-title">Снежки</h1>
+        <p class="start-subtitle">3 класс · 1-е полугодие · «Школа России»</p>
+        <p class="start-text">
+          Выбирай снежок с правильным ответом и бросай его в снеговика!
+          За верный ответ — 10 очков. Ошибка не страшна: ты сразу увидишь правило
+          и правильный ответ.
+        </p>
+
+        <div class="start-facts">
+          <span class="fact">🎯 20 вопросов</span>
+          <span class="fact">🧩 5 тем</span>
+          <span class="fact">❄️ по 4 вопроса из каждого блока</span>
+        </div>
+
+        <div class="topic-chips">
+          <span class="topic-chip">🔤 Безударные гласные</span>
+          <span class="topic-chip">🧤 Парные согласные</span>
+          <span class="topic-chip">🌟 Непроизносимые согласные</span>
+          <span class="topic-chip">✏️ Разделительные Ъ и Ь</span>
+          <span class="topic-chip">🧩 Приставки и предлоги</span>
+        </div>
+
+        <button class="btn-primary" id="startBtn" type="button">Начать игру 🎯</button>
+        <p class="start-note">Управление: мышь, касание или клавиши 1–4.</p>
+      </div>
+    </section>
+
+    <!-- Игровой экран -->
+    <section class="screen" id="quizScreen" hidden>
+      <div class="play-grid">
+        <section class="quiz-panel">
+          <div class="question-top">
+            <span class="topic-badge" id="topicBadge">🔤 Безударные гласные</span>
+            <span class="question-hint">Выбери один снежок</span>
+          </div>
+
+          <h2 class="question-text" id="questionText">Вставь пропущенные буквы:</h2>
+          <div class="word-card" id="wordCard">в<span class="blank">?</span>р<span class="blank">?</span>бей</div>
+
+          <div class="answers" id="answers" role="group" aria-label="Варианты ответа"></div>
+
+          <div class="feedback" id="feedback" hidden aria-live="polite">
+            <div class="feedback-icon" id="feedbackIcon" aria-hidden="true">✅</div>
+            <div class="feedback-content">
+              <div class="feedback-title" id="feedbackTitle">Верно!</div>
+              <div class="feedback-rule" id="feedbackRule"></div>
+            </div>
+            <button class="btn-next" id="nextBtn" type="button">Следующий вопрос →</button>
+          </div>
+        </section>
+
+        <aside class="snowman-stage" aria-hidden="true">
+          <div class="target-ring"></div>
+          <div class="speech-wrap">
+            <div class="speech-bubble" id="snowmanSpeech">Выбирай снежок!</div>
+          </div>
+          <div class="snowman-holder">
+            <div class="snowman" id="snowman">
+              <div class="arm left"></div>
+              <div class="arm right"></div>
+              <div class="ball bottom"><span class="coal"></span></div>
+              <div class="ball middle"><span class="coal"></span><span class="coal"></span></div>
+              <div class="ball head">
+                <span class="eye left"></span>
+                <span class="eye right"></span>
+                <span class="carrot"></span>
+                <span class="smile"></span>
+              </div>
+              <div class="hat">
+                <span class="hat-top"></span>
+                <span class="hat-band"></span>
+                <span class="hat-brim"></span>
+              </div>
+              <div class="scarf"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Экран результатов -->
+    <section class="screen" id="resultScreen" hidden>
+      <div class="result-card">
+        <div class="result-emoji" id="resultEmoji" aria-hidden="true">🏆</div>
+        <h2 class="result-title" id="resultTitle">Отличная работа!</h2>
+        <p class="result-subtitle" id="resultSubtitle"></p>
+        <div class="result-stars" id="resultStars" aria-label="Оценка"></div>
+
+        <div class="result-stats">
+          <div class="result-stat">
+            <span>Очки</span>
+            <strong id="resultScore">0</strong>
+            <small>из 200</small>
+          </div>
+          <div class="result-stat">
+            <span>Верных ответов</span>
+            <strong id="resultCorrect">0</strong>
+            <small>из 20</small>
+          </div>
+          <div class="result-stat">
+            <span>Точность</span>
+            <strong id="resultAccuracy">0%</strong>
+            <small>с первой попытки</small>
+          </div>
+        </div>
+
+        <div class="result-topics" id="resultTopics"></div>
+
+        <div class="mistakes">
+          <h3>💡 Работа над ошибками</h3>
+          <div class="mistakes-list" id="mistakesList"></div>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn-primary" id="restartBtn" type="button">Сыграть ещё раз 🔄</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <noscript>Для игры нужен включённый JavaScript.</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================== ДАННЫЕ ================== */
+  const BLOCKS = [
+    { id: 'vowels', title: 'Безударные гласные', icon: '🔤' },
+    { id: 'paired', title: 'Парные согласные', icon: '🧤' },
+    { id: 'silent', title: 'Непроизносимые согласные', icon: '🌟' },
+    { id: 'signs', title: 'Разделительные Ъ и Ь', icon: '✏️' },
+    { id: 'prefix', title: 'Приставки и предлоги', icon: '🧩' }
+  ];
+
+  const QUESTIONS = [
+    /* ---------- 1. Безударные гласные в корне ---------- */
+    {
+      block: 'vowels',
+      prompt: 'Вставь пропущенные буквы:',
+      display: 'в<span class="blank">?</span>р<span class="blank">?</span>бей',
+      options: ['о, о', 'а, о', 'о, а', 'а, а'],
+      correct: 'о, о',
+      explanation: 'Воробей — словарное слово. Запомни: во-ро-бей.',
+      full: 'воробей'
+    },
+    {
+      block: 'vowels',
+      prompt: 'Вставь пропущенную букву:',
+      display: 'сн<span class="blank">?</span>гирь',
+      options: ['е', 'и', 'я', 'о'],
+      correct: 'е',
+      explanation: 'Снегирь — проверяем словом «снег». Пишем е.',
+      full: 'снегирь'
+    },
+    {
+      block: 'vowels',
+      prompt: 'Вставь пропущенную букву:',
+      display: 'тр<span class="blank">?</span>пинка',
+      options: ['о', 'а', 'е', 'и'],
+      correct: 'о',
+      explanation: 'Тропинка — проверяем словом «тропы» (или «тропка»). Пишем о.',
+      full: 'тропинка'
+    },
+    {
+      block: 'vowels',
+      prompt: 'Вставь пропущенную букву:',
+      display: 'м<span class="blank">?</span>рковь',
+      options: ['о', 'а', 'и', 'е'],
+      correct: 'о',
+      explanation: 'Морковь — словарное слово. Запомни: мор-ковь.',
+      full: 'морковь'
+    },
+
+    /* ---------- 2. Парные согласные в корне ---------- */
+    {
+      block: 'paired',
+      prompt: 'Вставь пропущенную букву:',
+      display: 'сугро<span class="blank">?</span>',
+      options: ['б', 'п', 'д', 'т'],
+      correct: 'б',
+      explanation: 'Сугроб — проверяем словом «сугробы»: слышим б.',
+      full: 'сугроб'
+    },
+    {
+      block: 'paired',
+      prompt: 'Вставь пропущенную букву:',
+      display: 'моро<span class="blank">?</span>',
+      options: ['з', 'с', 'ж', 'ш'],
+      correct: 'з',
+      explanation: 'Мороз — проверяем словом «морозы»: слышим з.',
+      full: 'мороз'
+    },
+    {
+      block: 'paired',
+      prompt: 'Вставь пропущенную букву:',
+      display: 'варе<span class="blank">?</span>ка',
+      options: ['ж', 'ш', 'з', 'с'],
+      correct: 'ж',
+      explanation: 'Варежка — проверяем словом «варежек»: слышим ж.',
+      full: 'варежка'
+    },
+    {
+      block: 'paired',
+      prompt: 'Вставь пропущенную букву:',
+      display: 'лё<span class="blank">?</span>',
+      options: ['д', 'т', 'б', 'п'],
+      correct: 'д',
+      explanation: 'Лёд — проверяем словом «ледок»: слышим д.',
+      full: 'лёд'
+    },
+
+    /* ---------- 3. Непроизносимые согласные ---------- */
+    {
+      block: 'silent',
+      prompt: 'Вставь пропущенную букву:',
+      display: 'звёз<span class="blank">?</span>ный',
+      options: ['д', 'т', 'л', 'ничего не нужно'],
+      correct: 'д',
+      explanation: 'Звёздный — проверяем словом «звезда»: слышим д.',
+      full: 'звёздный'
+    },
+    {
+      block: 'silent',
+      prompt: 'Вставь пропущенные буквы в слова:',
+      display: 'лес<span class="blank">?</span>ница и праз<span class="blank">?</span>ник',
+      long: true,
+      options: ['т, д', 'д, т', 'т, т', 'д, д'],
+      correct: 'т, д',
+      explanation: 'Лестница и праздник — словарные слова. В «лестнице» пишем т, в «празднике» — д.',
+      full: 'лестница и праздник'
+    },
+    {
+      block: 'silent',
+      prompt: 'Вставь пропущенную букву:',
+      display: 'со<span class="blank">?</span>нце',
+      options: ['л', 'т', 'н', 'ничего не нужно'],
+      correct: 'л',
+      explanation: 'Солнце — проверяем словом «солнышко»: слышим л.',
+      full: 'солнце'
+    },
+    {
+      block: 'silent',
+      prompt: 'Вставь пропущенную букву:',
+      display: 'чудес<span class="blank">?</span>ный',
+      options: ['т', 'д', 'ничего не нужно', 'с'],
+      correct: 'ничего не нужно',
+      explanation: 'Чудесный — проверяем словом «чудеса». Непроизносимой согласной нет, буква т не нужна.',
+      full: 'чудесный'
+    },
+
+    /* ---------- 4. Разделительные Ъ и Ь ---------- */
+    {
+      block: 'signs',
+      prompt: 'Вставь разделительный знак:',
+      display: 'в<span class="blank">?</span>юга',
+      options: ['ь', 'ъ', 'ничего не нужно'],
+      correct: 'ь',
+      explanation: 'Вьюга — мягкий знак стоит в корне перед ю и разделяет согласный и гласный.',
+      full: 'вьюга'
+    },
+    {
+      block: 'signs',
+      prompt: 'Вставь разделительный знак:',
+      display: 'об<span class="blank">?</span>явление',
+      options: ['ъ', 'ь', 'ничего не нужно'],
+      correct: 'ъ',
+      explanation: 'Объявление — твёрдый знак пишется после приставки об- перед я.',
+      full: 'объявление'
+    },
+    {
+      block: 'signs',
+      prompt: 'Вставь разделительный знак:',
+      display: 'под<span class="blank">?</span>езд',
+      options: ['ъ', 'ь', 'ничего не нужно'],
+      correct: 'ъ',
+      explanation: 'Подъезд — твёрдый знак пишется после приставки под- перед е.',
+      full: 'подъезд'
+    },
+    {
+      block: 'signs',
+      prompt: 'Вставь разделительный знак:',
+      display: 'лист<span class="blank">?</span>я',
+      options: ['ь', 'ъ', 'ничего не нужно'],
+      correct: 'ь',
+      explanation: 'Листья — мягкий знак стоит в корне перед я.',
+      full: 'листья'
+    },
+
+    /* ---------- 5. Приставки и предлоги ---------- */
+    {
+      block: 'prefix',
+      prompt: 'Выбери правильную запись:',
+      display: '<span class="paren">(по)</span>бежал, <span class="paren">(на)</span>горке',
+      long: true,
+      options: [
+        'побежал, на горке',
+        'по бежал, нагорке',
+        'побежал, нагорке',
+        'по бежал, на горке'
+      ],
+      correct: 'побежал, на горке',
+      explanation: 'Побежал — приставка по-, пишется слитно. На горке — предлог на, пишется раздельно: на (снежной) горке.',
+      full: 'побежал, на горке'
+    },
+    {
+      block: 'prefix',
+      prompt: 'Выбери правильную запись:',
+      display: '<span class="paren">(за)</span>мёрз, <span class="paren">(у)</span>ёлки',
+      long: true,
+      options: [
+        'замёрз, у ёлки',
+        'за мёрз, уёлки',
+        'замёрз, уёлки',
+        'за мёрз, у ёлки'
+      ],
+      correct: 'замёрз, у ёлки',
+      explanation: 'Замёрз — приставка за-, пишется слитно. У ёлки — предлог у, пишется раздельно: у (нарядной) ёлки.',
+      full: 'замёрз, у ёлки'
+    },
+    {
+      block: 'prefix',
+      prompt: 'Выбери правильную запись:',
+      display: '<span class="paren">(с)</span>катиться, <span class="paren">(в)</span>сугроб',
+      long: true,
+      options: [
+        'скатиться, в сугроб',
+        'с катиться, всугроб',
+        'скатиться, всугроб',
+        'с катиться, в сугроб'
+      ],
+      correct: 'скатиться, в сугроб',
+      explanation: 'Скатиться — приставка с-, пишется слитно. В сугроб — предлог в, пишется раздельно: в (большой) сугроб.',
+      full: 'скатиться, в сугроб'
+    },
+    {
+      block: 'prefix',
+      prompt: 'Выбери правильную запись:',
+      display: '<span class="paren">(в)</span>бежал, <span class="paren">(к)</span>дому',
+      long: true,
+      options: [
+        'вбежал, к дому',
+        'в бежал, кдому',
+        'вбежал, кдому',
+        'в бежал, к дому'
+      ],
+      correct: 'вбежал, к дому',
+      explanation: 'Вбежал — приставка в-, пишется слитно. К дому — предлог к, пишется раздельно: к (нашему) дому.',
+      full: 'вбежал, к дому'
+    }
+  ];
+
+  /* ================== СОСТОЯНИЕ ================== */
+  const state = {
+    round: [],
+    current: 0,
+    score: 0,
+    correct: 0,
+    answered: false,
+    mistakes: [],
+    blockStats: {},
+    soundOn: true,
+    audioCtx: null
+  };
+
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ================== ЭЛЕМЕНТЫ ================== */
+  const startScreen = document.getElementById('startScreen');
+  const quizScreen = document.getElementById('quizScreen');
+  const resultScreen = document.getElementById('resultScreen');
+
+  const startBtn = document.getElementById('startBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const soundBtn = document.getElementById('soundBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  const progressLabel = document.getElementById('progressLabel');
+  const progressFill = document.getElementById('progressFill');
+  const scoreValue = document.getElementById('scoreValue');
+  const correctValue = document.getElementById('correctValue');
+  const totalValue = document.getElementById('totalValue');
+
+  const topicBadge = document.getElementById('topicBadge');
+  const questionText = document.getElementById('questionText');
+  const wordCard = document.getElementById('wordCard');
+  const answers = document.getElementById('answers');
+
+  const feedback = document.getElementById('feedback');
+  const feedbackIcon = document.getElementById('feedbackIcon');
+  const feedbackTitle = document.getElementById('feedbackTitle');
+  const feedbackRule = document.getElementById('feedbackRule');
+
+  const snowman = document.getElementById('snowman');
+  const snowmanSpeech = document.getElementById('snowmanSpeech');
+
+  const resultEmoji = document.getElementById('resultEmoji');
+  const resultTitle = document.getElementById('resultTitle');
+  const resultSubtitle = document.getElementById('resultSubtitle');
+  const resultStars = document.getElementById('resultStars');
+  const resultScore = document.getElementById('resultScore');
+  const resultCorrect = document.getElementById('resultCorrect');
+  const resultAccuracy = document.getElementById('resultAccuracy');
+  const resultTopics = document.getElementById('resultTopics');
+  const mistakesList = document.getElementById('mistakesList');
+
+  /* ================== УТИЛИТЫ ================== */
+  function shuffle(items) {
+    const arr = items.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch];
+    });
+  }
+
+  function getBlock(id) {
+    return BLOCKS.find(function (block) { return block.id === id; }) || BLOCKS[0];
+  }
+
+  /* ================== СНЕЖНЫЙ ФОН ================== */
+  function initSky() {
+    const sky = document.getElementById('sky');
+    if (!sky) return;
+
+    const starCount = reduceMotion ? 22 : 62;
+    for (let i = 0; i < starCount; i++) {
+      const star = document.createElement('span');
+      star.className = 'star';
+      const size = 1 + Math.random() * 2.4;
+      star.style.width = size + 'px';
+      star.style.height = size + 'px';
+      star.style.left = (Math.random() * 100) + '%';
+      star.style.top = (Math.random() * 66) + '%';
+      star.style.setProperty('--dur', (2 + Math.random() * 4) + 's');
+      star.style.animationDelay = (Math.random() * 4) + 's';
+      if (reduceMotion) star.style.animation = 'none';
+      sky.appendChild(star);
+    }
+
+    const snowCount = reduceMotion ? 20 : 52;
+    const glyphs = ['❄', '❅', '❆', '•', '✦'];
+    for (let i = 0; i < snowCount; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'snowflake';
+      flake.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      flake.style.left = (Math.random() * 100) + '%';
+      flake.style.fontSize = (10 + Math.random() * 20) + 'px';
+      flake.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+      flake.style.setProperty('--dur', (9 + Math.random() * 14) + 's');
+      flake.style.setProperty('--drift', (-80 + Math.random() * 160) + 'px');
+      flake.style.animationDelay = (-Math.random() * 20) + 's';
+      if (reduceMotion) {
+        flake.style.animation = 'none';
+        flake.style.top = (Math.random() * 100) + '%';
+      }
+      sky.appendChild(flake);
+    }
+  }
+
+  /* ================== ЗВУК ================== */
+  function getAudio() {
+    if (!state.soundOn) return null;
+    try {
+      if (!state.audioCtx) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        state.audioCtx = new AudioCtor();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+      return state.audioCtx;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function tone(freq, start, duration, type, gainValue) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, now + start);
+      gain.gain.exponentialRampToValueAtTime(gainValue || 0.04, now + start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + start + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + start);
+      osc.stop(now + start + duration + 0.06);
+    } catch (err) {
+      /* звук не критичен для игры */
+    }
+  }
+
+  function playSound(kind) {
+    if (!state.soundOn) return;
+    if (kind === 'correct') {
+      tone(660, 0, 0.12, 'sine', 0.05);
+      tone(880, 0.1, 0.18, 'sine', 0.05);
+    } else if (kind === 'wrong') {
+      tone(220, 0, 0.16, 'triangle', 0.05);
+      tone(170, 0.12, 0.22, 'triangle', 0.04);
+    } else if (kind === 'start') {
+      tone(523, 0, 0.1, 'sine', 0.04);
+      tone(784, 0.08, 0.14, 'sine', 0.04);
+    } else {
+      tone(500, 0, 0.05, 'square', 0.02);
+    }
+  }
+
+  function toggleSound() {
+    state.soundOn = !state.soundOn;
+    soundBtn.textContent = state.soundOn ? '🔊' : '🔇';
+    soundBtn.setAttribute('aria-pressed', String(state.soundOn));
+    soundBtn.title = state.soundOn ? 'Звук включён' : 'Звук выключен';
+    if (state.soundOn) {
+      getAudio();
+      playSound('click');
+    }
+  }
+
+  /* ================== СБОРКА РАУНДА ================== */
+  function buildRound() {
+    const byBlock = {};
+    BLOCKS.forEach(function (block) { byBlock[block.id] = []; });
+
+    QUESTIONS.forEach(function (question) {
+      if (byBlock[question.block]) byBlock[question.block].push(question);
+    });
+
+    BLOCKS.forEach(function (block) {
+      byBlock[block.id] = shuffle(byBlock[block.id]);
+    });
+
+    const perBlock = Math.min.apply(null, BLOCKS.map(function (block) {
+      return byBlock[block.id].length;
+    }));
+
+    const round = [];
+    for (let i = 0; i < perBlock; i++) {
+      const order = shuffle(BLOCKS.map(function (block) { return block.id; }));
+      order.forEach(function (id) {
+        if (byBlock[id][i]) round.push(byBlock[id][i]);
+      });
+    }
+    return round;
+  }
+
+  /* ================== HUD ================== */
+  function resetHud() {
+    scoreValue.textContent = '0';
+    correctValue.textContent = '0';
+    totalValue.textContent = String(QUESTIONS.length);
+    progressLabel.textContent = QUESTIONS.length + ' вопросов · ' + BLOCKS.length + ' тем';
+    progressFill.style.width = '0%';
+  }
+
+  function updateHud() {
+    scoreValue.textContent = String(state.score);
+    correctValue.textContent = String(state.correct);
+
+    if (!state.round.length) return;
+    const total = state.round.length;
+    const done = state.current + (state.answered ? 1 : 0);
+    progressLabel.textContent = 'Вопрос ' + Math.min(state.current + 1, total) + ' из ' + total;
+    progressFill.style.width = ((done / total) * 100).toFixed(2) + '%';
+  }
+
+  /* ================== РЕЧЬ СНЕГОВИКА ================== */
+  let speechTimer = null;
+
+  function setSnowmanSpeech(text, mood) {
+    snowmanSpeech.textContent = text;
+    snowmanSpeech.classList.remove('good', 'bad', 'pop');
+    if (mood) snowmanSpeech.classList.add(mood);
+    void snowmanSpeech.offsetWidth;
+    snowmanSpeech.classList.add('pop');
+    window.clearTimeout(speechTimer);
+    speechTimer = window.setTimeout(function () {
+      snowmanSpeech.classList.remove('pop');
+    }, 420);
+  }
+
+  /* ================== ЭФФЕКТЫ ================== */
+  function snowBurst(x, y, isCorrect) {
+    const chars = isCorrect ? ['✨', '❄', '⭐', '❄'] : ['❄', '💨', '❄', '•'];
+    const count = 16;
+
+    for (let i = 0; i < count; i++) {
+      const particle = document.createElement('span');
+      particle.className = 'snow-particle';
+      particle.textContent = chars[i % chars.length];
+      particle.style.left = x + 'px';
+      particle.style.top = y + 'px';
+      particle.style.fontSize = (12 + Math.random() * 14) + 'px';
+      document.body.appendChild(particle);
+
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 40 + Math.random() * 90;
+      const dx = Math.cos(angle) * distance;
+      const dy = Math.sin(angle) * distance - 20;
+      const rotation = Math.round(Math.random() * 360);
+
+      if (!particle.animate) {
+        window.setTimeout(function () { particle.remove(); }, 600);
+        continue;
+      }
+
+      const animation = particle.animate([
+        { transform: 'translate(-50%, -50%) translate(0px, 0px) scale(1) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(-50%, -50%) translate(' + dx + 'px, ' + dy + 'px) scale(.35) rotate(' + rotation + 'deg)', opacity: 0 }
+      ], {
+        duration: 500 + Math.random() * 350,
+        easing: 'cubic-bezier(.2,.7,.3,1)'
+      });
+
+      animation.onfinish = function () { particle.remove(); };
+    }
+  }
+
+  function throwSnowball(rect, isCorrect, onDone) {
+    const targetRect = snowman.getBoundingClientRect();
+    const size = 72;
+
+    const startX = rect.left + rect.width / 2 - size / 2;
+    const startY = rect.top + rect.height / 2 - size / 2;
+    const targetX = targetRect.left + targetRect.width / 2 - size / 2;
+    const targetY = targetRect.top + targetRect.height * 0.38 - size / 2;
+
+    const fly = document.createElement('div');
+    fly.className = 'flying-snowball';
+    fly.style.left = startX + 'px';
+    fly.style.top = startY + 'px';
+    document.body.appendChild(fly);
+
+    const dx = targetX - startX;
+    const dy = targetY - startY;
+
+    if (!fly.animate) {
+      fly.remove();
+      snowBurst(targetX + size / 2, targetY + size / 2, isCorrect);
+      onDone();
+      return;
+    }
+
+    const animation = fly.animate([
+      { transform: 'translate(0px, 0px) scale(1) rotate(0deg)' },
+      { transform: 'translate(' + (dx * 0.55) + 'px, ' + (dy * 0.55 - 70) + 'px) scale(.9) rotate(160deg)', offset: 0.55 },
+      { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(.62) rotate(340deg)' }
+    ], {
+      duration: 620,
+      easing: 'cubic-bezier(.2,.7,.3,1)'
+    });
+
+    animation.onfinish = function () {
+      fly.remove();
+      snowBurst(targetX + size / 2, targetY + size / 2, isCorrect);
+
+      snowman.classList.remove('hit', 'miss');
+      void snowman.offsetWidth;
+      snowman.classList.add(isCorrect ? 'hit' : 'miss');
+      window.setTimeout(function () {
+        snowman.classList.remove('hit', 'miss');
+      }, 760);
+
+      setSnowmanSpeech(isCorrect ? 'Попал! 🎯' : 'Мимо! ❄️', isCorrect ? 'good' : 'bad');
+      onDone();
+    };
+  }
+
+  /* ================== ОТОБРАЖЕНИЕ ВОПРОСА ================== */
+  function renderQuestion() {
+    const question = state.round[state.current];
+    const block = getBlock(question.block);
+
+    state.answered = false;
+
+    topicBadge.innerHTML = '<span aria-hidden="true">' + block.icon + '</span><span>' + escapeHtml(block.title) + '</span>';
+    questionText.textContent = question.prompt;
+    wordCard.innerHTML = question.display;
+    wordCard.classList.toggle('long', !!question.long);
+
+    answers.innerHTML = '';
+    answers.className = 'answers' + (question.options.length === 3 ? ' three' : '');
+
+    question.options.forEach(function (option, index) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'snowball';
+      button.dataset.answer = option;
+      button.setAttribute('aria-label', 'Вариант ' + (index + 1) + ': ' + option);
+      button.innerHTML =
+        '<span class="key-badge" aria-hidden="true">' + (index + 1) + '</span>' +
+        '<span class="answer-text">' + escapeHtml(option) + '</span>';
+      button.addEventListener('click', function () {
+        selectAnswer(button, option);
+      });
+      answers.appendChild(button);
+    });
+
+    feedback.hidden = true;
+    feedback.className = 'feedback';
+    feedbackIcon.textContent = '✅';
+    feedbackTitle.textContent = '';
+    feedbackRule.textContent = '';
+
+    nextBtn.textContent = state.current === state.round.length - 1
+      ? 'К результатам 🏁'
+      : 'Следующий вопрос →';
+
+    setSnowmanSpeech('Выбирай снежок!', '');
+    updateHud();
+  }
+
+  /* ================== ОТВЕТ ================== */
+  function selectAnswer(button, option) {
+    if (state.answered) return;
+
+    state.answered = true;
+    const question = state.round[state.current];
+    const isCorrect = option === question.correct;
+    const allButtons = Array.prototype.slice.call(answers.querySelectorAll('.snowball'));
+
+    allButtons.forEach(function (btn) { btn.disabled = true; });
+
+    allButtons.forEach(function (btn) {
+      if (btn === button) {
+        btn.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+      } else if (btn.dataset.answer === question.correct) {
+        btn.classList.add('is-correct');
+      } else {
+        btn.classList.add('is-muted');
+      }
+    });
+
+    if (isCorrect) {
+      state.score += 10;
+      state.correct += 1;
+      if (state.blockStats[question.block]) {
+        state.blockStats[question.block].correct += 1;
+      }
+    } else {
+      state.mistakes.push(question);
+    }
+
+    updateHud();
+    playSound(isCorrect ? 'correct' : 'wrong');
+    setSnowmanSpeech('Бросаю снежок...', '');
+
+    const rect = button.getBoundingClientRect();
+    throwSnowball(rect, isCorrect, function () {
+      showFeedback(question, isCorrect);
+    });
+  }
+
+  function showFeedback(question, isCorrect) {
+    feedback.hidden = false;
+    feedback.className = 'feedback ' + (isCorrect ? 'good' : 'bad');
+    feedbackIcon.textContent = isCorrect ? '✅' : '💡';
+    feedbackTitle.textContent = isCorrect
+      ? 'Верно! +10 очков'
+      : 'Почти! Правильный ответ: ' + question.correct;
+    feedbackRule.textContent = question.explanation;
+
+    nextBtn.textContent = state.current === state.round.length - 1
+      ? 'К результатам 🏁'
+      : 'Следующий вопрос →';
+
+    try {
+      nextBtn.focus({ preventScroll: true });
+    } catch (err) {
+      nextBtn.focus();
+    }
+
+    window.setTimeout(function () {
+      if (typeof feedback.scrollIntoView === 'function') {
+        feedback.scrollIntoView({
+          behavior: reduceMotion ? 'auto' : 'smooth',
+          block: 'nearest'
+        });
+      }
+    }, 60);
+  }
+
+  function handleNext() {
+    if (!state.answered) return;
+
+    if (state.current >= state.round.length - 1) {
+      showResults();
+    } else {
+      state.current += 1;
+      renderQuestion();
+    }
+  }
+
+  /* ================== РЕЗУЛЬТАТЫ ================== */
+  function showResults() {
+    quizScreen.hidden = true;
+    resultScreen.hidden = false;
+
+    progressLabel.textContent = 'Игра завершена';
+    progressFill.style.width = '100%';
+
+    const total = state.round.length;
+    const correct = state.correct;
+    const accuracy = total ? Math.round((correct / total) * 100) : 0;
+    const stars = correct >= 18 ? 3 : correct >= 14 ? 2 : correct >= 10 ? 1 : 0;
+
+    let emoji;
+    let title;
+    let subtitle;
+
+    if (correct === total) {
+      emoji = '🏆';
+      title = 'Идеально!';
+      subtitle = 'Все 20 снежков попали в цель. Ты отлично знаешь темы первого полугодия!';
+    } else if (correct >= 18) {
+      emoji = '🥇';
+      title = 'Отличная работа!';
+      subtitle = 'Совсем немного не хватило до идеала. Загляни в работу над ошибками — и всё получится!';
+    } else if (correct >= 14) {
+      emoji = '🥈';
+      title = 'Хороший результат!';
+      subtitle = 'Основные темы ты знаешь. Повтори слова, где были ошибки, и попробуй ещё раз.';
+    } else if (correct >= 10) {
+      emoji = '🥉';
+      title = 'Неплохо!';
+      subtitle = 'Половина пути уже пройдена. Разбери ошибки и сыграй ещё раз — будет легче!';
+    } else {
+      emoji = '☃️';
+      title = 'Не сдавайся!';
+      subtitle = 'Ошибки — это подсказки, что повторить. Прочитай правила в работе над ошибками и попробуй снова.';
+    }
+
+    resultEmoji.textContent = emoji;
+    resultTitle.textContent = title;
+    resultSubtitle.textContent = subtitle;
+    resultStars.textContent = stars ? '⭐'.repeat(stars) : '❄️';
+    resultStars.setAttribute('aria-label', stars
+      ? 'Оценка: ' + stars + ' из 3 звёзд'
+      : 'Снежинка за старание');
+
+    resultScore.textContent = String(state.score);
+    resultCorrect.textContent = String(correct);
+    resultAccuracy.textContent = accuracy + '%';
+
+    resultTopics.innerHTML = BLOCKS.map(function (block) {
+      const stat = state.blockStats[block.id] || { correct: 0, total: 0 };
+      const cls = stat.correct === stat.total ? 'good' : stat.correct >= 3 ? 'warn' : 'bad';
+      return '<span class="result-topic ' + cls + '">' +
+        block.icon + ' ' + escapeHtml(block.title) + ': ' + stat.correct + '/' + stat.total +
+        '</span>';
+    }).join('');
+
+    if (state.mistakes.length === 0) {
+      mistakesList.innerHTML = '<div class="no-mistakes">Ошибок нет — отличная работа! 🎉</div>';
+    } else {
+      mistakesList.innerHTML = state.mistakes.map(function (question) {
+        const full = question.full && question.full !== question.correct
+          ? ' — ' + escapeHtml(question.full)
+          : '';
+        return '<div class="mistake-item">' +
+          '<div class="mistake-word">' + question.display + '</div>' +
+          '<div class="mistake-answer">Правильно: ' + escapeHtml(question.correct) + full + '</div>' +
+          '<div class="mistake-rule">' + escapeHtml(question.explanation) + '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    window.scrollTo({
+      top: 0,
+      behavior: reduceMotion ? 'auto' : 'smooth'
+    });
+  }
+
+  /* ================== СТАРТ / ПЕРЕЗАПУСК ================== */
+  function startGame() {
+    const round = buildRound().map(function (question) {
+      return Object.assign({}, question, { options: shuffle(question.options) });
+    });
+
+    state.round = round;
+    state.current = 0;
+    state.score = 0;
+    state.correct = 0;
+    state.answered = false;
+    state.mistakes = [];
+    state.blockStats = {};
+
+    BLOCKS.forEach(function (block) {
+      state.blockStats[block.id] = { correct: 0, total: 0 };
+    });
+    round.forEach(function (question) {
+      if (state.blockStats[question.block]) state.blockStats[question.block].total += 1;
+    });
+
+    startScreen.hidden = true;
+    resultScreen.hidden = true;
+    quizScreen.hidden = false;
+    feedback.hidden = true;
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    renderQuestion();
+    playSound('start');
+  }
+
+  /* ================== КЛАВИАТУРА ================== */
+  function onKeyDown(event) {
+    if (quizScreen.hidden || event.repeat) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+    if (event.key >= '1' && event.key <= '4') {
+      const index = Number(event.key) - 1;
+      const buttons = answers.querySelectorAll('.snowball');
+      if (buttons[index] && !buttons[index].disabled) {
+        event.preventDefault();
+        buttons[index].click();
+      }
+    }
+  }
+
+  /* ================== ЗАПУСК ================== */
+  function init() {
+    initSky();
+    resetHud();
+
+    startBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', startGame);
+    nextBtn.addEventListener('click', handleNext);
+    soundBtn.addEventListener('click', toggleSound);
+    document.addEventListener('keydown', onKeyDown);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
