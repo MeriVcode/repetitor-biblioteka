@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Новогоднее Колесо Предсказаний</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: radial-gradient(circle at top, #1e3a8a 0%, #0f172a 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Падающие снежинки */
+  .snowflake {
+    position: fixed;
+    top: -20px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 18px;
+    user-select: none;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 1;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(360deg); }
+  }
+
+  .header {
+    text-align: center;
+    z-index: 2;
+    margin-bottom: 15px;
+    padding: 0 15px;
+  }
+  .header h1 {
+    margin: 10px 0 5px 0;
+    font-size: 32px;
+    color: #fde047;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.4);
+  }
+  .header p {
+    margin: 0;
+    font-size: 16px;
+    color: #cbd5e1;
+  }
+
+  /* Контейнер колеса */
+  .wheel-wrapper {
+    position: relative;
+    width: 440px;
+    height: 440px;
+    max-width: 90vw;
+    max-height: 90vw;
+    z-index: 2;
+    margin: 10px auto;
+  }
+
+  /* Стрелка сверху */
+  .pointer {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-top: 38px solid #ef4444;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+    z-index: 10;
+  }
+  .pointer::after {
+    content: '';
+    position: absolute;
+    top: -42px;
+    left: -8px;
+    width: 16px;
+    height: 16px;
+    background: #fde047;
+    border-radius: 50%;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    box-shadow: 0 0 0 10px #fde047, 0 0 30px rgba(253, 224, 71, 0.5);
+    transition: transform 4.5s cubic-bezier(0.17, 0.67, 0.14, 0.99);
+  }
+
+  /* Центральная кнопка */
+  .spin-center-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ef4444, #b91c1c);
+    border: 5px solid #fde047;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+    z-index: 5;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: transform 0.15s;
+  }
+  .spin-center-btn:hover:not(:disabled) {
+    transform: translate(-50%, -50%) scale(1.07);
+  }
+  .spin-center-btn:disabled {
+    opacity: 0.8;
+    cursor: not-allowed;
+  }
+
+  /* Нижняя панель кнопок */
+  .bottom-controls {
+    margin-top: 18px;
+    z-index: 2;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn-action {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+  }
+  .btn-action:hover {
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  /* Модальное окно с предсказанием */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 20px;
+  }
+  .modal-card {
+    background: linear-gradient(145deg, #ffffff 0%, #f0f9ff 100%);
+    color: #1e293b;
+    max-width: 480px;
+    width: 100%;
+    border-radius: 20px;
+    padding: 30px 25px;
+    text-align: center;
+    border: 5px solid #fde047;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    animation: popIn 0.35s ease-out;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-icon {
+    font-size: 64px;
+    margin-bottom: 10px;
+  }
+  .modal-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #1d4ed8;
+    margin-bottom: 12px;
+  }
+  .modal-text {
+    font-size: 20px;
+    line-height: 1.45;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 22px;
+  }
+  .modal-close {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .modal-close:hover { background: #15803d; }
+
+  /* Окно редактирования предсказаний */
+  .edit-card {
+    background: #fff;
+    color: #1e293b;
+    max-width: 560px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    padding: 22px;
+    text-align: left;
+  }
+  .edit-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .edit-row span {
+    font-size: 22px;
+    width: 32px;
+    text-align: center;
+  }
+  .edit-row input {
+    flex: 1;
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎄 Новогоднее Колесо Предсказаний 🎄</h1>
+  <p>Нажми на кнопку «КРУТИТЬ» в центре и узнай, что ждёт тебя в Новом году!</p>
+</div>
+
+<div class="wheel-wrapper">
+  <div class="pointer"></div>
+  <canvas id="wheelCanvas" width="500" height="500"></canvas>
+  <button class="spin-center-btn" id="spinBtn" onclick="spinWheel()">Крутить!</button>
+</div>
+
+<div class="bottom-controls">
+  <button class="btn-action" onclick="openEditor()">✏️ Изменить текст предсказаний</button>
+</div>
+
+<!-- Окно выпавшего предсказания -->
+<div class="modal-overlay" id="resultModal">
+  <div class="modal-card">
+    <div class="modal-icon" id="resIcon">🎁</div>
+    <div class="modal-title" id="resTitle">Твоё новогоднее предсказание!</div>
+    <div class="modal-text" id="resText">Текст предсказания</div>
+    <button class="modal-close" onclick="closeResult()">Ура! Спасибо! ✨</button>
+  </div>
+</div>
+
+<!-- Окно редактирования -->
+<div class="modal-overlay" id="editModal">
+  <div class="edit-card">
+    <h3 style="margin-top:0; color:#1d4ed8;">Настройка 10 предсказаний (или заданий)</h3>
+    <div id="editList"></div>
+    <div style="text-align:right; margin-top:15px;">
+      <button class="modal-close" style="background:#64748b; margin-right:8px;" onclick="closeEditor()">Отмена</button>
+      <button class="modal-close" onclick="savePredictions()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Создаём падающие снежинки
+  for (let i = 0; i < 28; i++) {
+    const snow = document.createElement('div');
+    snow.className = 'snowflake';
+    snow.innerText = '❄';
+    snow.style.left = Math.random() * 100 + 'vw';
+    snow.style.animationDuration = (Math.random() * 5 + 5) + 's';
+    snow.style.animationDelay = (Math.random() * 5) + 's';
+    snow.style.fontSize = (Math.random() * 12 + 12) + 'px';
+    document.body.appendChild(snow);
+  }
+
+  const sectors = [
+    { icon: '❄️', color: '#ef4444', text: 'В Новом году тебя ждут лёгкие контрольные, верные друзья и море пятёрок!' },
+    { icon: '🎄', color: '#16a34a', text: 'Пусть каждый школьный день приносит тебе повод для гордости и улыбки!' },
+    { icon: '🎁', color: '#f59e0b', text: 'В Новом году обязательно исполнится твоё самое заветное желание!' },
+    { icon: '⛄', color: '#0284c7', text: 'Тебя ждёт год ярких открытий, весёлых перемен и больших побед!' },
+    { icon: '⭐', color: '#9333ea', text: 'В Новом году ты обязательно научишься тому, о чём давно мечтал!' },
+    { icon: '🔔', color: '#e11d48', text: 'Все сложные задачки будут решаться сами собой, как по волшебству!' },
+    { icon: '🧤', color: '#0d9488', text: 'Пусть рядом всегда будут друзья, с которыми любой урок превращается в праздник!' },
+    { icon: '🍬', color: '#d97706', text: 'В твоём портфеле будут жить только аккуратные тетрадки и отличное настроение!' },
+    { icon: '📚', color: '#2563eb', text: 'Каждая новая книга откроет для тебя удивительные тайны и приключения!' },
+    { icon: '🚀', color: '#db2777', text: 'Тебя ждут увлекательные путешествия, интересные проекты и новые таланты!' }
+  ];
+
+  const canvas = document.getElementById('wheelCanvas');
+  const ctx = canvas.getContext('2d');
+  const numSectors = sectors.length;
+  const arcSize = (2 * Math.PI) / numSectors;
+  let currentRotation = 0;
+  let isSpinning = false;
+
+  function drawWheel() {
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = centerX - 5;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < numSectors; i++) {
+      const startAngle = i * arcSize - Math.PI / 2;
+      const endAngle = startAngle + arcSize;
+
+      // Рисуем сектор
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+      ctx.closePath();
+      ctx.fillStyle = sectors[i].color;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      // Рисуем иконку в секторе
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate(startAngle + arcSize / 2);
+      ctx.font = '42px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(sectors[i].icon, radius * 0.68, 0);
+      ctx.restore();
+    }
+  }
+
+  function spinWheel() {
+    if (isSpinning) return;
+    isSpinning = true;
+    document.getElementById('spinBtn').disabled = true;
+
+    const extraSpins = 5 + Math.floor(Math.random() * 4); // 5-8 полных оборотов
+    const randomDegree = Math.floor(Math.random() * 360);
+    currentRotation += extraSpins * 360 + randomDegree;
+
+    canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+    setTimeout(() => {
+      isSpinning = false;
+      document.getElementById('spinBtn').disabled = false;
+
+      // Вычисляем сектор под верхней стрелкой (0 градусов)
+      const normalizedDeg = (360 - (currentRotation % 360)) % 360;
+      const sectorAngle = 360 / numSectors;
+      const winningIndex = Math.floor(normalizedDeg / sectorAngle);
+
+      showResult(sectors[winningIndex]);
+    }, 4600);
+  }
+
+  function showResult(sector) {
+    document.getElementById('resIcon').innerText = sector.icon;
+    document.getElementById('resText').innerText = sector.text;
+    document.getElementById('resultModal').style.display = 'flex';
+  }
+
+  function closeResult() {
+    document.getElementById('resultModal').style.display = 'none';
+  }
+
+  function openEditor() {
+    const list = document.getElementById('editList');
+    list.innerHTML = '';
+    sectors.forEach((s, idx) => {
+      list.innerHTML += `
+        <div class="edit-row">
+          <span>${s.icon}</span>
+          <input type="text" id="pred_${idx}" value="${s.text}">
+        </div>
+      `;
+    });
+    document.getElementById('editModal').style.display = 'flex';
+  }
+
+  function closeEditor() {
+    document.getElementById('editModal').style.display = 'none';
+  }
+
+  function savePredictions() {
+    sectors.forEach((s, idx) => {
+      const val = document.getElementById(`pred_${idx}`).value.trim();
+      if (val) s.text = val;
+    });
+    closeEditor();
+    alert('Предсказания обновлены! (Чтобы сохранить изменения навсегда, можно распечатать или держать вкладку открытой во время урока).');
+  }
+
+  drawWheel();
+</script>
+</body>
+</html>
