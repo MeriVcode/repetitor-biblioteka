@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Железнодорожный стрелочник — Приставки и предлоги</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ecfdf5 0%, #a7f3d0 100%);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #064e3b;
+    }
+    .card {
+      background: #ffffff;
+      width: 92%;
+      max-width: 620px;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 12px 30px rgba(6, 78, 59, 0.15);
+      text-align: center;
+    }
+    h1 { font-size: 26px; color: #047857; margin-top: 0; }
+    .counter { font-size: 18px; color: #475569; font-weight: 600; }
+    .phrase {
+      background: #f0fdf4;
+      border: 3px solid #10b981;
+      border-radius: 18px;
+      padding: 24px;
+      font-size: 40px;
+      font-weight: bold;
+      margin: 20px 0;
+      color: #0f172a;
+    }
+    .switches {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .btn-sw {
+      font-size: 22px;
+      font-weight: bold;
+      padding: 16px 32px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      color: white;
+      transition: transform 0.15s;
+    }
+    .btn-sw:active { transform: scale(0.95); }
+    .btn-together { background: #0284c7; }
+    .btn-apart { background: #d97706; }
+    .info {
+      margin-top: 20px;
+      font-size: 19px;
+      font-weight: 600;
+      min-height: 54px;
+      padding: 12px;
+      border-radius: 12px;
+    }
+    .ok { background: #dcfce7; color: #166534; }
+    .err { background: #fee2e2; color: #991b1b; }
+    .btn-next {
+      margin-top: 16px;
+      font-size: 20px;
+      font-weight: bold;
+      padding: 14px 28px;
+      background: #059669;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>🛤️ Железнодорожный стрелочник</h1>
+  <p style="font-size:18px; color:#475569;">Переведи стрелку: как пишется выделенная часть?</p>
+  <div class="counter" id="progress">Задание 1 из 8</div>
+
+  <div id="stage">
+    <div class="phrase" id="phrase">(до)ехал</div>
+    <div class="switches">
+      <button class="btn-sw btn-together" onclick="choose(true)">СЛИТНО (приставка)</button>
+      <button class="btn-sw btn-apart" onclick="choose(false)">РАЗДЕЛЬНО (предлог)</button>
+    </div>
+    <div class="info" id="info"></div>
+    <button class="btn-next" id="next-btn" onclick="nextItem()">Дальше ➔</button>
+  </div>
+</div>
+
+<script>
+  const items = [
+    { q: "(до)ехал", together: true, res: "доехал", hint: "Это глагол, у глаголов предлогов не бывает (приставка до-)." },
+    { q: "(до)леса", together: false, res: "до леса", hint: "Можно вставить слово: до (зимнего) леса — это предлог." },
+    { q: "(по)бежал", together: true, res: "побежал", hint: "Это глагол с приставкой по-, пишем слитно." },
+    { q: "(по)дорожке", together: false, res: "по дорожке", hint: "Можно вставить слово: по (узкой) дорожке — это предлог." },
+    { q: "(с)ъехал", together: true, res: "съехал", hint: "Это глагол с приставкой с- перед гласной е." },
+    { q: "(с)горы", together: false, res: "с горы", hint: "Можно вставить слово: с (высокой) горы — это предлог." },
+    { q: "(за)глянул", together: true, res: "заглянул", hint: "Это глагол с приставкой за-, пишем слитно." },
+    { q: "(за)ёлку", together: false, res: "за ёлку", hint: "Можно вставить слово: за (пушистую) ёлку — это предлог." }
+  ];
+
+  let idx = 0;
+  let score = 0;
+  let locked = false;
+
+  function choose(userTogether) {
+    if (locked) return;
+    locked = true;
+    const cur = items[idx];
+    const infoEl = document.getElementById("info");
+    document.getElementById("phrase").textContent = cur.res;
+
+    if (userTogether === cur.together) {
+      score++;
+      infoEl.className = "info ok";
+      infoEl.textContent = "✅ Путь свободен! " + cur.hint;
+    } else {
+      infoEl.className = "info err";
+      infoEl.textContent = "❌ Стрелка переведена неверно! " + cur.hint;
+    }
+    document.getElementById("next-btn").style.display = "inline-block";
+  }
+
+  function nextItem() {
+    idx++;
+    if (idx < items.length) {
+      locked = false;
+      document.getElementById("progress").textContent = `Задание ${idx + 1} из ${items.length}`;
+      document.getElementById("phrase").textContent = items[idx].q;
+      document.getElementById("info").textContent = "";
+      document.getElementById("info").className = "info";
+      document.getElementById("next-btn").style.display = "none";
+    } else {
+      document.getElementById("stage").innerHTML = `
+        <h2 style="color:#059669; font-size:28px;">🚆 Поезд прошёл без единой аварии!</h2>
+        <p style="font-size:22px;">Верных переводов стрелки: <b>${score} из ${items.length}</b></p>
+        <button onclick="location.reload()" style="font-size:19px; padding:14px 26px; background:#0284c7; color:white; border:none; border-radius:14px; font-weight:bold; cursor:pointer;">Пройти снова</button>
+      `;
+    }
+  }
+</script>
+</body>
+</html>
