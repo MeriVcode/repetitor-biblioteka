@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Взлом кодового замка — 3 класс</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #1e293b;
+    }
+    .box {
+      background: #ffffff;
+      width: 92%;
+      max-width: 620px;
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+    h1 { color: #1d4ed8; margin-top: 0; font-size: 26px; }
+    .code-panel {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .digit {
+      width: 64px;
+      height: 76px;
+      background: #f1f5f9;
+      border: 3px solid #94a3b8;
+      border-radius: 14px;
+      font-size: 34px;
+      font-weight: bold;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #64748b;
+    }
+    .digit.unlocked {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #15803d;
+    }
+    .question {
+      font-size: 22px;
+      font-weight: 600;
+      background: #eff6ff;
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .opt-btn {
+      font-size: 19px;
+      padding: 14px 20px;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      background: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .opt-btn:hover { background: #f8fafc; border-color: #3b82f6; }
+    .feedback {
+      margin-top: 16px;
+      font-size: 19px;
+      font-weight: bold;
+      min-height: 28px;
+    }
+    .next-btn {
+      margin-top: 16px;
+      padding: 14px 28px;
+      font-size: 19px;
+      font-weight: bold;
+      background: #16a34a;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h1>🔐 Кодовый замок Мастерской</h1>
+  <p style="font-size:18px; color:#475569;">Ответь на 4 вопроса, чтобы открыть дверь!</p>
+
+  <div class="code-panel">
+    <div class="digit" id="d0">🔒</div>
+    <div class="digit" id="d1">🔒</div>
+    <div class="digit" id="d2">🔒</div>
+    <div class="digit" id="d3">🔒</div>
+  </div>
+
+  <div id="quiz-zone">
+    <div class="question" id="q-text"></div>
+    <div class="options" id="opt-list"></div>
+    <div class="feedback" id="fb"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQ()">Следующая цифра ➔</button>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    {
+      q: "1. Какая часть слова стоит перед корнем и служит для образования новых слов?",
+      opts: ["Суффикс", "Приставка", "Окончание"],
+      ans: 1,
+      code: "2"
+    },
+    {
+      q: "2. Какая изменяемая часть слова служит для связи слов в предложении?",
+      opts: ["Окончание", "Корень", "Приставка"],
+      ans: 0,
+      code: "0"
+    },
+    {
+      q: "3. Как называется общая часть родственных (однокоренных) слов?",
+      opts: ["Суффикс", "Основа", "Корень"],
+      ans: 2,
+      code: "2"
+    },
+    {
+      q: "4. Где в слове находится суффикс?",
+      opts: ["Перед корнем", "После корня перед окончанием", "В самом начале слова"],
+      ans: 1,
+      code: "7"
+    }
+  ];
+
+  let step = 0;
+  let solved = false;
+
+  function renderQ() {
+    solved = false;
+    const item = questions[step];
+    document.getElementById("q-text").textContent = item.q;
+    document.getElementById("fb").textContent = "";
+    document.getElementById("next-btn").style.display = "none";
+
+    const list = document.getElementById("opt-list");
+    list.innerHTML = "";
+    item.opts.forEach((text, i) => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.textContent = text;
+      btn.onclick = () => check(i);
+      list.appendChild(btn);
+    });
+  }
+
+  function check(idx) {
+    if (solved) return;
+    const item = questions[step];
+    const fb = document.getElementById("fb");
+
+    if (idx === item.ans) {
+      solved = true;
+      fb.style.color = "#16a34a";
+      fb.textContent = "✅ Верно! Цифра замка открыта!";
+      const digitEl = document.getElementById("d" + step);
+      digitEl.textContent = item.code;
+      digitEl.classList.add("unlocked");
+      document.getElementById("next-btn").style.display = "inline-block";
+    } else {
+      fb.style.color = "#dc2626";
+      fb.textContent = "❌ Замок не поддался. Попробуй другой вариант!";
+    }
+  }
+
+  function nextQ() {
+    step++;
+    if (step < questions.length) {
+      renderQ();
+    } else {
+      document.getElementById("quiz-zone").innerHTML = `
+        <h2 style="color:#16a34a; font-size:28px;">🎉 Дверь в Мастерскую открыта!</h2>
+        <p style="font-size:20px;">Код <b>2027</b> подобран верно. Добро пожаловать!</p>
+      `;
+    }
+  }
+
+  renderQ();
+</script>
+</body>
+</html>
