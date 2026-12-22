@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Билет на поезд — Словарные слова</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #fae8ff 0%, #e9d5ff 100%);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #3b0764;
+    }
+    .ticket {
+      background: #ffffff;
+      width: 92%;
+      max-width: 580px;
+      border-radius: 24px;
+      border: 4px dashed #9333ea;
+      padding: 30px;
+      box-shadow: 0 12px 30px rgba(107, 33, 168, 0.15);
+      text-align: center;
+    }
+    h1 { color: #7e22ce; margin-top: 0; font-size: 26px; }
+    .word {
+      font-size: 44px;
+      font-weight: bold;
+      margin: 24px 0;
+      color: #1e293b;
+      letter-spacing: 2px;
+    }
+    .choices {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+    .btn-letter {
+      font-size: 28px;
+      font-weight: bold;
+      min-width: 110px;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 16px;
+      background: #9333ea;
+      color: white;
+      cursor: pointer;
+    }
+    .btn-letter:hover { background: #7e22ce; }
+    .status {
+      margin-top: 18px;
+      font-size: 20px;
+      font-weight: 600;
+      min-height: 30px;
+    }
+    .stars { font-size: 28px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="ticket">
+  <h1>🎫 Билет на Новогодний экспресс</h1>
+  <p style="font-size:18px; color:#581c87;">Вставь пропущенную букву в словарное слово, чтобы получить штамп!</p>
+  <div class="stars" id="stamps">⬜ ⬜ ⬜ ⬜ ⬜</div>
+
+  <div id="game">
+    <div class="word" id="w-box">праз_ник</div>
+    <div class="choices" id="btns"></div>
+    <div class="status" id="st"></div>
+  </div>
+</div>
+
+<script>
+  const dict = [
+    { masked: "праз_ник", full: "праздник", opts: ["д", "нет буквы"], right: "д" },
+    { masked: "лес_ница", full: "лестница", opts: ["т", "нет буквы"], right: "т" },
+    { masked: "чу_ство", full: "чувство", opts: ["в", "нет буквы"], right: "в" },
+    { masked: "_днажды", full: "однажды", opts: ["о", "а"], right: "о" },
+    { masked: "в_круг", full: "вокруг", opts: ["о", "а"], right: "о" }
+  ];
+
+  let cur = 0;
+
+  function loadWord() {
+    const item = dict[cur];
+    document.getElementById("w-box").textContent = item.masked;
+    document.getElementById("st").textContent = "";
+    const box = document.getElementById("btns");
+    box.innerHTML = "";
+    item.opts.forEach(opt => {
+      const b = document.createElement("button");
+      b.className = "btn-letter";
+      b.textContent = opt;
+      b.onclick = () => pick(opt);
+      box.appendChild(b);
+    });
+  }
+
+  function pick(val) {
+    const item = dict[cur];
+    const st = document.getElementById("st");
+    if (val === item.right) {
+      document.getElementById("w-box").textContent = item.full;
+      st.style.color = "#16a34a";
+      st.textContent = "✅ Верно! Штамп поставлен!";
+      cur++;
+      let s = "";
+      for (let i = 0; i < dict.length; i++) s += (i < cur ? "⭐ " : "⬜ ");
+      document.getElementById("stamps").textContent = s;
+
+      setTimeout(() => {
+        if (cur < dict.length) {
+          loadWord();
+        } else {
+          document.getElementById("game").innerHTML = `
+            <h2 style="color:#16a34a; font-size:28px;">🎉 Билет оформлен!</h2>
+            <p style="font-size:20px;">Посадка на Новогодний экспресс разрешена!</p>
+          `;
+        }
+      }, 900);
+    } else {
+      st.style.color = "#dc2626";
+      st.textContent = "❌ Проверь по словарю и попробуй снова!";
+    }
+  }
+
+  loadWord();
+</script>
+</body>
+</html>
