@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новогодняя разминка — 4 класс (1 полугодие)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      background: var(--card);
+      padding: 18px 24px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: var(--accent);
+    }
+
+    .score-box {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--accent);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #fde68a;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--card-light);
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .lesson-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .lesson-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Gears (Lesson 1, Part 1) */
+    .gears-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .gear-btn {
+      background: linear-gradient(145deg, #334155, #1e293b);
+      border: 2px dashed var(--accent);
+      color: var(--text);
+      padding: 18px 10px;
+      border-radius: 50px;
+      font-size: 1.25rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s, border-color 0.2s;
+    }
+
+    .gear-btn:hover {
+      transform: scale(1.04);
+      background: #3b4c63;
+    }
+
+    .gear-btn.correct {
+      background: rgba(16, 185, 129, 0.25);
+      border: 2px solid var(--green);
+      color: #a7f3d0;
+    }
+
+    .gear-btn.wrong {
+      background: rgba(239, 68, 68, 0.25);
+      border: 2px solid var(--red);
+      animation: shake 0.3s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .question-banner {
+      background: rgba(56, 189, 248, 0.12);
+      border-left: 4px solid var(--blue);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+    }
+
+    /* Units (Lesson 1, Part 2) */
+    .unit-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .unit-task {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .unit-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="number"], input[type="text"] {
+      width: 110px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--card-light);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1.1rem;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .btn-check {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-check:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-check:disabled {
+      background: var(--green);
+      color: #fff;
+      cursor: default;
+    }
+
+    .feedback {
+      font-size: 0.95rem;
+      font-weight: 600;
+      min-width: 130px;
+    }
+
+    /* Ornament Check (Lesson 2) */
+    .ornament-item {
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .ornament-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .math-expr {
+      font-size: 1.25rem;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    .choice-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-choice {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .btn-true {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid var(--green);
+    }
+
+    .btn-true:hover {
+      background: var(--green);
+      color: #0f172a;
+    }
+
+    .btn-false {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid var(--red);
+    }
+
+    .btn-false:hover {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .fix-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255,255,255,0.15);
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .fix-box.visible {
+      display: flex;
+    }
+
+    .reset-bar {
+      text-align: right;
+      margin-top: 10px;
+    }
+
+    .btn-reset {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-reset:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🎄 Новогодняя разминка • 4 класс</h1>
+    <div class="score-box">⭐ Звёзды: <span id="stars">0</span></div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('lesson1', this)">🕰 Урок 1: Тайна курантов</button>
+    <button class="tab-btn" onclick="switchTab('lesson2', this)">🔮 Урок 2: Фабрика игрушек</button>
+  </div>
+
+  <!-- УРОК 1 -->
+  <div id="lesson1" class="lesson-section active">
+    <div class="card">
+      <h2>⚙️ Этап 1. Заводим шестерёнки (Многозначные числа)</h2>
+      <div class="question-banner" id="gear-question">
+        Вопрос 1 из 4: Нажми на <strong>самое большое</strong> число!
+      </div>
+      <div class="gears-grid" id="gears-container">
+        <button class="gear-btn" onclick="checkGear(405080, this)">405 080</button>
+        <button class="gear-btn" onclick="checkGear(450800, this)">450 800</button>
+        <button class="gear-btn" onclick="checkGear(45008, this)">45 008</button>
+        <button class="gear-btn" onclick="checkGear(405800, this)">405 800</button>
+      </div>
+      <div id="gear-status" style="min-height: 24px; font-weight: bold;"></div>
+    </div>
+
+    <div class="card">
+      <h2>⏱ Этап 2. Настройка стрелок (Перевод величин)</h2>
+      <p style="color: var(--muted); margin-top: 0;">Впиши пропущенное число и нажми «Проверить»:</p>
+
+      <div class="unit-row">
+        <div class="unit-task">3 ч 15 мин = <input type="number" id="u1" placeholder="?"> мин</div>
+        <div class="unit-controls">
+          <button class="btn-check" onclick="checkUnit('u1', 195, this)">Проверить</button>
+          <span class="feedback" id="fb-u1"></span>
+        </div>
+      </div>
+
+      <div class="unit-row">
+        <div class="unit-task">4 т 50 кг = <input type="number" id="u2" placeholder="?"> кг</div>
+        <div class="unit-controls">
+          <button class="btn-check" onclick="checkUnit('u2', 4050, this)">Проверить</button>
+          <span class="feedback" id="fb-u2"></span>
+        </div>
+      </div>
+
+      <div class="unit-row">
+        <div class="unit-task">6 км 8 м = <input type="number" id="u3" placeholder="?"> м</div>
+        <div class="unit-controls">
+          <button class="btn-check" onclick="checkUnit('u3', 6008, this)">Проверить</button>
+          <span class="feedback" id="fb-u3"></span>
+        </div>
+      </div>
+
+      <div class="unit-row">
+        <div class="unit-task">5 м² = <input type="number" id="u4" placeholder="?"> дм²</div>
+        <div class="unit-controls">
+          <button class="btn-check" onclick="checkUnit('u4', 500, this)">Проверить</button>
+          <span class="feedback" id="fb-u4"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- УРОК 2 -->
+  <div id="lesson2" class="lesson-section">
+    <div class="card">
+      <h2>🕵️‍♀️ Контроль качества: «Бракованные шары»</h2>
+      <p style="color: var(--muted); margin-top: 0;">
+        Снеговик решал примеры на конвейере. Проверь каждый шар: если есть ошибка — исправь её!
+      </p>
+
+      <!-- Пример 1 -->
+      <div class="ornament-item" id="orn-1">
+        <div class="ornament-header">
+          <div class="math-expr">1) 360 : 90 = 40</div>
+          <div class="choice-btns">
+            <button class="btn-choice btn-true" onclick="checkOrnament(1, true, false)">✅ Верно</button>
+            <button class="btn-choice btn-false" onclick="checkOrnament(1, false, false)">❌ Ошибка</button>
+          </div>
+        </div>
+        <div class="fix-box" id="fix-1">
+          <span>Исправь ответ: 360 : 90 =</span>
+          <input type="number" id="fix-in-1" placeholder="?">
+          <button class="btn-check" onclick="checkFix(1, '4', this)">Починить шар</button>
+          <span class="feedback" id="fb-orn-1"></span>
+        </div>
+        <div class="feedback" id="msg-orn-1" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Пример 2 -->
+      <div class="ornament-item" id="orn-2">
+        <div class="ornament-header">
+          <div class="math-expr">2) 25 · 4 · 7 = 700</div>
+          <div class="choice-btns">
+            <button class="btn-choice btn-true" onclick="checkOrnament(2, true, true)">✅ Верно</button>
+            <button class="btn-choice btn-false" onclick="checkOrnament(2, false, true)">❌ Ошибка</button>
+          </div>
+        </div>
+        <div class="feedback" id="msg-orn-2" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Пример 3 -->
+      <div class="ornament-item" id="orn-3">
+        <div class="ornament-header">
+          <div class="math-expr">3) 48 : 5 = 8 (ост. 8)</div>
+          <div class="choice-btns">
+            <button class="btn-choice btn-true" onclick="checkOrnament(3, true, false)">✅ Верно</button>
+            <button class="btn-choice btn-false" onclick="checkOrnament(3, false, false)">❌ Ошибка</button>
+          </div>
+        </div>
+        <div class="fix-box" id="fix-3">
+          <span>Впиши верный ответ (например: <code>9 (ост. 3)</code>):</span>
+          <input type="text" id="fix-in-3" style="width: 140px;" placeholder="9 (ост. 3)">
+          <button class="btn-check" onclick="checkFix(3, '9(ост.3)', this)">Починить шар</button>
+          <span class="feedback" id="fb-orn-3"></span>
+        </div>
+        <div class="feedback" id="msg-orn-3" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Пример 4 -->
+      <div class="ornament-item" id="orn-4">
+        <div class="ornament-header">
+          <div class="math-expr">4) 0 : 458 = 0</div>
+          <div class="choice-btns">
+            <button class="btn-choice btn-true" onclick="checkOrnament(4, true, true)">✅ Верно</button>
+            <button class="btn-choice btn-false" onclick="checkOrnament(4, false, true)">❌ Ошибка</button>
+          </div>
+        </div>
+        <div class="feedback" id="msg-orn-4" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Пример 5 -->
+      <div class="ornament-item" id="orn-5">
+        <div class="ornament-header">
+          <div class="math-expr">5) 1 000 − 250 · 2 = 1 500</div>
+          <div class="choice-btns">
+            <button class="btn-choice btn-true" onclick="checkOrnament(5, true, false)">✅ Верно</button>
+            <button class="btn-choice btn-false" onclick="checkOrnament(5, false, false)">❌ Ошибка</button>
+          </div>
+        </div>
+        <div class="fix-box" id="fix-5">
+          <span>Исправь ответ: 1 000 − 250 · 2 =</span>
+          <input type="number" id="fix-in-5" placeholder="?">
+          <button class="btn-check" onclick="checkFix(5, '500', this)">Починить шар</button>
+          <span class="feedback" id="fb-orn-5"></span>
+        </div>
+        <div class="feedback" id="msg-orn-5" style="margin-top:8px;"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="reset-bar">
+    <button class="btn-reset" onclick="location.reload()">🔄 Начать разминку заново</button>
+  </div>
+</div>
+
+<script>
+  let stars = 0;
+  function addStar(count = 1) {
+    stars += count;
+    document.getElementById('stars').textContent = stars;
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.lesson-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // --- УРОК 1: ШЕСТЕРЁНКИ ---
+  const gearQuestions = [
+    { text: "Вопрос 1 из 4: Нажми на <strong>самое большое</strong> число!", answer: 450800 },
+    { text: "Вопрос 2 из 4: Нажми на <strong>самое маленькое</strong> число!", answer: 45008 },
+    { text: "Вопрос 3 из 4: В каком числе всего <strong>40 508 десятков</strong>?", answer: 405080 },
+    { text: "Вопрос 4 из 4: В каком числе в разряде сотен стоит цифра <strong>8</strong>, а единиц тысяч — <strong>5</strong>?", answer: 405800 }
+  ];
+  let currentGearStep = 0;
+
+  function checkGear(num, btn) {
+    if (currentGearStep >= gearQuestions.length) return;
+    const status = document.getElementById('gear-status');
+    const qBanner = document.getElementById('gear-question');
+
+    if (num === gearQuestions[currentGearStep].answer) {
+      addStar(1);
+      btn.classList.add('correct');
+      setTimeout(() => btn.classList.remove('correct'), 700);
+      currentGearStep++;
+
+      if (currentGearStep < gearQuestions.length) {
+        status.style.color = '#10b981';
+        status.textContent = '✨ Отлично! Шестерёнка встала на место!';
+        qBanner.innerHTML = gearQuestions[currentGearStep].text;
+      } else {
+        status.style.color = '#f59e0b';
+        status.textContent = '🎉 Все 4 шестерёнки запущены! Механизм курантов работает!';
+        qBanner.innerHTML = '<strong>Этап пройден!</strong> Переходи к настройке стрелок ниже.';
+      }
+    } else {
+      btn.classList.add('wrong');
+      setTimeout(() => btn.classList.remove('wrong'), 400);
+      status.style.color = '#ef4444';
+      status.textContent = '❌ Не та шестерёнка, подумай ещё!';
+    }
+  }
+
+  // --- УРОК 1: ВЕЛИЧИНЫ ---
+  function checkUnit(inputId, correctVal, btn) {
+    const val = Number(document.getElementById(inputId).value);
+    const fb = document.getElementById('fb-' + inputId);
+    if (val === correctVal) {
+      fb.style.color = '#10b981';
+      fb.textContent = '✅ Верно! +1 ⭐';
+      btn.disabled = true;
+      btn.textContent = 'Готово';
+      document.getElementById(inputId).disabled = true;
+      addStar(1);
+    } else {
+      fb.style.color = '#ef4444';
+      fb.textContent = '❌ Попробуй ещё раз';
+    }
+  }
+
+  // --- УРОК 2: БРАКОВАННЫЕ ШАРЫ ---
+  const solvedOrnaments = {};
+
+  function checkOrnament(id, userSaidTrue, isActuallyTrue) {
+    if (solvedOrnaments[id]) return;
+    const msg = document.getElementById('msg-orn-' + id);
+
+    if (userSaidTrue && isActuallyTrue) {
+      solvedOrnaments[id] = true;
+      msg.style.color = '#10b981';
+      msg.textContent = '✅ Верно! Этот шар без брака, отправляем на ёлку! +1 ⭐';
+      addStar(1);
+    } else if (!userSaidTrue && !isActuallyTrue) {
+      msg.style.color = '#f59e0b';
+      msg.textContent = '🔍 Точно, здесь ошибка! Теперь почини шар: впиши правильный ответ.';
+      document.getElementById('fix-' + id).classList.add('visible');
+    } else if (userSaidTrue && !isActuallyTrue) {
+      msg.style.color = '#ef4444';
+      msg.textContent = '⚠️ Ой! Снеговик здесь всё-таки ошибся. Проверь вычисления внимательнее!';
+    } else {
+      msg.style.color = '#ef4444';
+      msg.textContent = '🤔 А вот тут снеговик посчитал правильно! Перепроверь.';
+    }
+  }
+
+  function checkFix(id, expectedNormalized, btn) {
+    if (solvedOrnaments[id]) return;
+    const raw = document.getElementById('fix-in-' + id).value;
+    const normalized = raw.toLowerCase().replace(/\s+/g, '');
+    const fb = document.getElementById('fb-orn-' + id);
+
+    if (normalized === expectedNormalized) {
+      solvedOrnaments[id] = true;
+      fb.style.color = '#10b981';
+      fb.textContent = '✅ Шар починен! +2 ⭐';
+      btn.disabled = true;
+      btn.textContent = 'Готово';
+      document.getElementById('fix-in-' + id).disabled = true;
+      addStar(2);
+    } else {
+      fb.style.color = '#ef4444';
+      fb.textContent = '❌ Пока не сходится, проверь!';
+    }
+  }
+</script>
+
+</body>
+</html>
